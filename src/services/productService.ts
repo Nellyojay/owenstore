@@ -10,7 +10,7 @@ export function addProduct(input: NewProduct): Product {
   const collection = store.collections.find((entry) => entry.id === input.collectionId)
   const product: Product = {
     ...input,
-    id: generateId('product'),
+    id: generateId('part'),
     sku: formatSku(collection?.abbreviation ?? 'COL', store.products.map((existing) => existing.sku)),
   }
   store.products.unshift(product)
