@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from './components/header'
-import { store } from '../data/store'
+import {
+  loadStoreFromLocalStorage,
+  persistStore,
+  refetchStore,
+  store,
+  storeToLocalStorage,
+  hasPendingStoreSync,
+  type StoreSyncStatus,
+} from '../data/store'
 import type { Product, Purchase, Sale } from '../data/types'
 import { addProduct } from '../services/productService'
 import { createPurchase } from '../services/purchaseService'
@@ -28,6 +36,7 @@ import type {
   SupplierInput,
 } from './types'
 import { formatCollectionAbbreviation } from '../utils/formatCollectionAbbreviation'
+import { readStoredSession } from '../utils/createSession'
 
 function toInventoryItem(product: Product): InventoryItem {
   return {
@@ -82,19 +91,125 @@ export function App() {
   const location = useLocation()
   const isLoginPage = location.pathname === '/'
   const [, setStoreVersion] = useState(0)
+  const [persistenceNotice, setPersistenceNotice] = useState('')
+  const [persistenceFailed, setPersistenceFailed] = useState(false)
   const inventory = store.products.map(toInventoryItem)
   const collections = store.collections
   const restocks = toRestockRecords(store.purchases)
   const sales = toSaleRecords(store.sales)
   const profit = calculateProfit(store.sales)
 
+  function showSyncStatus(status: StoreSyncStatus) {
+    setPersistenceFailed(false)
+    if (status === 'synced') {
+      setPersistenceNotice('')
+    } else if (status === 'pending') {
+      setPersistenceNotice('Changes are saved locally and will sync when you are back online.')
+    } else {
+      setPersistenceNotice(
+        hasPendingStoreSync()
+          ? 'Offline. Local changes are waiting to sync.'
+          : 'Offline. Showing locally saved data.',
+      )
+    }
+  }
+
   function refreshStore() {
     setStoreVersion((version) => version + 1)
+    let storeId: string | undefined
+    let sessionError: string | undefined
+    try {
+      storeId = readStoredSession()?.storeId
+    } catch (error) {
+      sessionError = error instanceof Error ? error.message : 'Unable to read the current session.'
+    }
+
+    try {
+      void persistStore(storeId)
+        .then((status) => {
+          setStoreVersion((version) => version + 1)
+          if (sessionError) {
+            setPersistenceFailed(true)
+            setPersistenceNotice(`Saved locally, but session data could not be read: ${sessionError}`)
+          } else if (!storeId && hasPendingStoreSync()) {
+            setPersistenceFailed(false)
+            setPersistenceNotice('Saved locally. Sign in to sync your changes.')
+          } else {
+            showSyncStatus(status)
+          }
+        })
+        .catch((error) => {
+          setPersistenceFailed(true)
+          setPersistenceNotice(
+            `Saved locally, but sync failed: ${error instanceof Error ? error.message : 'Unknown error.'}`,
+          )
+        })
+    } catch (error) {
+      try {
+        storeToLocalStorage()
+      } catch (storageError) {
+        setPersistenceFailed(true)
+        setPersistenceNotice(
+          storageError instanceof Error ? storageError.message : 'Unable to save local store data.',
+        )
+        return
+      }
+      setPersistenceFailed(true)
+      setPersistenceNotice(
+        error instanceof Error ? error.message : 'Unable to queue store data for syncing.',
+      )
+    }
   }
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [location.pathname])
+
+  useEffect(() => {
+    if (isLoginPage) return
+    let isCurrent = true
+
+    async function loadStore() {
+      try {
+        loadStoreFromLocalStorage()
+        if (isCurrent) setStoreVersion((version) => version + 1)
+        const session = readStoredSession()
+        if (!session) {
+          if (isCurrent && hasPendingStoreSync()) showSyncStatus('pending')
+          return
+        }
+        const status = await refetchStore(session.storeId, location.pathname === '/overview')
+        if (isCurrent) {
+          setStoreVersion((version) => version + 1)
+          showSyncStatus(status)
+        }
+      } catch (error) {
+        if (isCurrent) {
+          setPersistenceFailed(true)
+          setPersistenceNotice(
+            `Showing locally saved data; sync failed: ${error instanceof Error ? error.message : 'Unable to load store data.'}`,
+          )
+        }
+      }
+    }
+
+    function loadWhenOnline() {
+      void loadStore()
+    }
+
+    function showOfflineStatus() {
+      if (isCurrent) showSyncStatus('offline')
+    }
+
+    void loadStore()
+    window.addEventListener('online', loadWhenOnline)
+    window.addEventListener('offline', showOfflineStatus)
+    return () => {
+      isCurrent = false
+      window.removeEventListener('online', loadWhenOnline)
+      window.removeEventListener('offline', showOfflineStatus)
+    }
+  }, [isLoginPage, location.pathname])
 
   function addItem(item: InventoryInput) {
     const supplier = store.suppliers.find((entry) => entry.id === item.supplierId)
@@ -192,6 +307,14 @@ export function App() {
   return (
     <div className="min-h-screen bg-[#f3f4ef] text-[#252e28]">
       {!isLoginPage && <Header />}
+      {persistenceNotice && (
+        <p
+          role={persistenceFailed ? 'alert' : 'status'}
+          className={`fixed bottom-4 right-4 z-40 max-w-md border px-4 py-3 text-[11px] ${persistenceFailed ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
+        >
+          {persistenceNotice}
+        </p>
+      )}
       <div className={isLoginPage ? 'min-h-screen' : 'min-h-screen lg:pl-60'}>
         <Outlet context={outletContext} />
       </div>

@@ -22,7 +22,7 @@ export function LoginPage() {
     try {
       const { data, error } = await supabase
         .from('a_owenstore')
-        .select('password')
+        .select('id, password')
         .eq('password', password)
         .maybeSingle()
 
@@ -34,8 +34,12 @@ export function LoginPage() {
         setNotice('Incorrect password.')
         return
       }
+      if (typeof data.id !== 'string') {
+        setNotice('The Supabase store row is missing its id.')
+        return
+      }
 
-      const session = createSession()
+      const session = createSession(data.id)
 
       const { error: sessionError } = await supabase
         .from('a_owenstore')
@@ -43,16 +47,16 @@ export function LoginPage() {
           logged_in: true,
           logged_out: false,
           session: session.id,
-          last_logged_in: session.createdAt
+          last_logged_in: session.createdAt,
         })
-        .eq('password', password)
+        .eq('id', data.id)
 
       if (sessionError) {
         setNotice(`Unable to start session: ${sessionError.message}`)
         return
       } else {
         localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
-      };
+      }
 
       navigate('/overview')
     } catch (error) {
