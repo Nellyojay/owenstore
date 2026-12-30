@@ -17,8 +17,12 @@ type InventoryDraft = Omit<InventoryInput, 'stock' | 'reorderPoint' | 'unitCost'
   salePrice: string
 }
 
+const NEW_COLLECTION = '__new_collection__'
+const NEW_SUPPLIER = '__new_supplier__'
+
 export function InventoryPage() {
-  const { inventory, collections, suppliers, addItem } = useOutletContext<AppOutletContext>()
+  const { inventory, collections, suppliers, addItem, addCollection, addSupplier } =
+    useOutletContext<AppOutletContext>()
   const [searchParams] = useSearchParams()
   const requestedCollectionId = searchParams.get('collection')
   const collectionFromLink = collections.find(
@@ -29,11 +33,14 @@ export function InventoryPage() {
   const [collectionFilter, setCollectionFilter] = useState(() => collectionFromLink ?? 'all')
   const [showForm, setShowForm] = useState(false)
   const [notice, setNotice] = useState('')
+  const [noticeIsError, setNoticeIsError] = useState(false)
   const [modelsText, setModelsText] = useState('')
+  const [newCollectionName, setNewCollectionName] = useState('')
+  const [newSupplierName, setNewSupplierName] = useState('')
   const [draft, setDraft] = useState<InventoryDraft>({
     name: '',
-    collectionId: defaultCollectionId,
-    supplierId: suppliers[0]?.id ?? '',
+    collectionId: defaultCollectionId || NEW_COLLECTION,
+    supplierId: suppliers[0]?.id ?? NEW_SUPPLIER,
     stock: '',
     reorderPoint: '',
     unitCost: '',
@@ -57,10 +64,67 @@ export function InventoryPage() {
     event.preventDefault()
     if (!hasRequiredText(draft.name)) {
       setNotice('Part name is required.')
+      setNoticeIsError(true)
       return
     }
+
+    const collectionName = normalizeName(newCollectionName)
+    const supplierName = normalizeName(newSupplierName)
+    if (draft.collectionId === NEW_COLLECTION && !hasRequiredText(collectionName)) {
+      setNotice('Collection name is required.')
+      setNoticeIsError(true)
+      return
+    }
+    if (draft.supplierId === NEW_SUPPLIER && !hasRequiredText(supplierName)) {
+      setNotice('Supplier name is required.')
+      setNoticeIsError(true)
+      return
+    }
+
+    let collectionId = draft.collectionId
+    if (collectionId === NEW_COLLECTION) {
+      const existingCollection = collections.find(
+        (collection) =>
+          normalizeSearchQuery(collection.name) === normalizeSearchQuery(collectionName),
+      )
+      if (existingCollection) {
+        collectionId = existingCollection.id
+      } else {
+        addCollection({ name: collectionName, description: '' })
+        collectionId =
+          collections.find(
+            (collection) =>
+              normalizeSearchQuery(collection.name) === normalizeSearchQuery(collectionName),
+          )?.id ?? ''
+      }
+    }
+
+    let supplierId = draft.supplierId
+    if (supplierId === NEW_SUPPLIER) {
+      const existingSupplier = suppliers.find(
+        (supplier) => normalizeSearchQuery(supplier.name) === normalizeSearchQuery(supplierName),
+      )
+      if (existingSupplier) {
+        supplierId = existingSupplier.id
+      } else if (addSupplier({ name: supplierName, phone: '', email: '' })) {
+        supplierId =
+          suppliers.find(
+            (supplier) =>
+              normalizeSearchQuery(supplier.name) === normalizeSearchQuery(supplierName),
+          )?.id ?? ''
+      }
+    }
+
+    if (!collectionId || !supplierId) {
+      setNotice('Could not create the collection or supplier. Please try again.')
+      setNoticeIsError(true)
+      return
+    }
+
     addItem({
       ...draft,
+      collectionId,
+      supplierId,
       stock: Number(draft.stock),
       reorderPoint: Number(draft.reorderPoint),
       unitCost: Number(draft.unitCost),
@@ -73,15 +137,18 @@ export function InventoryPage() {
     })
     setDraft({
       name: '',
-      collectionId: defaultCollectionId,
-      supplierId: suppliers[0]?.id ?? '',
+      collectionId: defaultCollectionId || collectionId,
+      supplierId: suppliers[0]?.id ?? supplierId,
       stock: '',
       reorderPoint: '',
       unitCost: '',
       salePrice: '',
     })
     setModelsText('')
+    setNewCollectionName('')
+    setNewSupplierName('')
     setNotice('Part added to inventory.')
+    setNoticeIsError(false)
     setShowForm(false)
   }
 
@@ -104,6 +171,7 @@ export function InventoryPage() {
           onClick={() => {
             setShowForm((visible) => !visible)
             setNotice('')
+            setNoticeIsError(false)
           }}
           className="inline-flex h-10 items-center gap-2 bg-[#344a35] px-4 text-[12px] font-semibold text-white hover:bg-[#293c2b]"
         >
@@ -115,7 +183,7 @@ export function InventoryPage() {
       {notice && (
         <p
           role="status"
-          className="mt-4 border border-[#d5e2cb] bg-[#edf3e8] px-4 py-3 text-[12px] text-[#435b3d]"
+          className={`mt-4 border px-4 py-3 text-[12px] ${noticeIsError ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
         >
           {notice}
         </p>
@@ -151,12 +219,22 @@ export function InventoryPage() {
                 onChange={(event) => setDraft({ ...draft, collectionId: event.target.value })}
                 className={fieldClass}
               >
+                <option value={NEW_COLLECTION}>Add a new collection...</option>
                 {collections.map((collection) => (
                   <option key={collection.id} value={collection.id}>
                     {collection.name}
                   </option>
                 ))}
               </select>
+              {draft.collectionId === NEW_COLLECTION && (
+                <input
+                  required
+                  value={newCollectionName}
+                  onChange={(event) => setNewCollectionName(event.target.value)}
+                  placeholder="New collection name"
+                  className={`${fieldClass} mt-2`}
+                />
+              )}
             </label>
             <label>
               <span className={labelClass}>Opening stock</span>
@@ -222,17 +300,21 @@ export function InventoryPage() {
                 onChange={(event) => setDraft({ ...draft, supplierId: event.target.value })}
                 className={fieldClass}
               >
-                <option value="">Select supplier</option>
+                <option value={NEW_SUPPLIER}>Add a new supplier...</option>
                 {suppliers.map((supplier) => (
                   <option key={supplier.id} value={supplier.id}>
                     {supplier.name}
                   </option>
                 ))}
               </select>
-              {suppliers.length === 0 && (
-                <span className="mt-1 block text-[10px] text-[#a85c39]">
-                  Create a supplier before adding a part.
-                </span>
+              {draft.supplierId === NEW_SUPPLIER && (
+                <input
+                  required
+                  value={newSupplierName}
+                  onChange={(event) => setNewSupplierName(event.target.value)}
+                  placeholder="New supplier name"
+                  className={`${fieldClass} mt-2`}
+                />
               )}
             </label>
             <label className="sm:col-span-2">

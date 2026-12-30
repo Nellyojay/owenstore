@@ -9,7 +9,8 @@ import { normalizeSearchQuery } from '../../utils/inputGuards'
 
 const fieldClass =
   'h-10 w-full border border-[#dfe3da] bg-white px-3 text-[12px] text-[#29362d] outline-none focus:border-[#788c68]'
-const labelClass = 'mb-1.5 block text-[10px] font-semibold text-[#656e63]'
+const labelClass =
+  'mb-1.5 block text-[10px] font-semibold text-[#656e63]'
 
 type PendingRestockItem = {
   productId: string
