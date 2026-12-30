@@ -20,7 +20,8 @@ type PendingSaleItem = {
 }
 
 export function SalesPage() {
-  const { inventory, collections, sales, recordSale } = useOutletContext<AppOutletContext>()
+  const { inventory, collections, sales, recordSale, showFeedback } =
+    useOutletContext<AppOutletContext>()
   const [searchParams] = useSearchParams()
   const requestedItemId = searchParams.get('item')
   const initialItemId = inventory.some((item) => item.id === requestedItemId)
@@ -39,7 +40,6 @@ export function SalesPage() {
   })
   const [date, setDate] = useState(todayISO())
   const [notice, setNotice] = useState('')
-  const [noticeIsError, setNoticeIsError] = useState(false)
   const [pendingItems, setPendingItems] = useState<PendingSaleItem[]>([])
   const selectedItem = inventory.find((item) => item.id === selectedItemId)
   const quantityValue = Number(quantity)
@@ -74,10 +74,13 @@ export function SalesPage() {
   }
 
   function addPendingItem() {
+    setNotice('')
     if (!selectedItem || quantityValue <= 0 || !unitPrice.trim() || unitPriceValue < 0) return
     if (quantityValue > availableQuantity) {
-      setNotice(`Only ${Math.max(availableQuantity, 0)} units are available for this sale.`)
-      setNoticeIsError(true)
+      showFeedback({
+        type: 'failure',
+        message: `Only ${Math.max(availableQuantity, 0)} units are available for this sale.`,
+      })
       return
     }
 
@@ -96,12 +99,15 @@ export function SalesPage() {
     setQuantity('')
     setUnitPrice('')
     setNotice('Item added to the pending sale.')
-    setNoticeIsError(false)
   }
 
   function submitSale(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pendingItems.length === 0) return
+    setNotice('')
+    if (pendingItems.length === 0) {
+      showFeedback({ type: 'failure', message: 'Add at least one item before recording a sale.' })
+      return
+    }
     const saved = recordSale({
       items: pendingItems.map((item) => ({
         itemId: item.productId,
@@ -111,14 +117,17 @@ export function SalesPage() {
       date,
     })
     if (!saved) {
-      setNotice('Sale could not be recorded. Check the available stock and try again.')
-      setNoticeIsError(true)
+      showFeedback({
+        type: 'failure',
+        message: 'Sale could not be recorded. Check the available stock and try again.',
+      })
       return
     }
-    setNotice(
-      `${pendingItems.length} item${pendingItems.length === 1 ? '' : 's'} sold. Total: ${formatAmount(totalPrice)}.`,
-    )
-    setNoticeIsError(false)
+    setNotice('')
+    showFeedback({
+      type: 'success',
+      message: `${pendingItems.length} item${pendingItems.length === 1 ? '' : 's'} sold. Total: ${formatAmount(totalPrice)}.`,
+    })
     setPendingItems([])
   }
 
@@ -277,7 +286,7 @@ export function SalesPage() {
               !unitPrice.trim() ||
               unitPriceValue < 0
             }
-            className="flex h-9 w-full items-center justify-center gap-2 border border-[#dfe3da] text-[11px] font-semibold text-[#526b45] hover:bg-[#f3f5ef] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex h-9 w-full items-center justify-center gap-2 border border-[#dfe3da] text-[11px] font-semibold text-white bg-[#344a35] hover:bg-[#293c2b] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Plus size={14} /> Add item to sale
           </button>
@@ -290,7 +299,10 @@ export function SalesPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setPendingItems([])}
+                  onClick={() => {
+                    setPendingItems([])
+                    setNotice('')
+                  }}
                   className="inline-flex h-7 items-center gap-1.5 px-2 text-[10px] font-semibold text-[#a85c39] hover:bg-[#fbf0ea]"
                 >
                   <Trash2 size={12} /> Clear items
@@ -365,7 +377,7 @@ export function SalesPage() {
           {notice && (
             <p
               role="status"
-              className={`border px-3 py-2 text-[11px] ${noticeIsError ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
+              className="border border-[#d5e2cb] bg-[#edf3e8] px-3 py-2 text-[11px] text-[#435b3d]"
             >
               {notice}
             </p>

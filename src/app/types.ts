@@ -70,6 +70,11 @@ export type SaleInput = {
   date: string
 }
 
+export type AppFeedback = {
+  type: 'success' | 'failure'
+  message: string
+}
+
 export type AppOutletContext = {
   inventory: InventoryItem[]
   collections: Collection[]
@@ -77,9 +82,10 @@ export type AppOutletContext = {
   restocks: RestockPurchase[]
   sales: SaleRecord[]
   profit: number
-  addItem: (item: InventoryInput) => void
-  addCollection: (collection: CollectionInput) => void
+  showFeedback: (feedback: AppFeedback) => void
+  addItem: (item: InventoryInput) => boolean
+  addCollection: (collection: CollectionInput) => boolean
   addSupplier: (supplier: SupplierInput) => boolean
-  receiveRestock: (purchase: RestockInput) => void
+  receiveRestock: (purchase: RestockInput) => boolean
   recordSale: (sale: SaleInput) => boolean
 }

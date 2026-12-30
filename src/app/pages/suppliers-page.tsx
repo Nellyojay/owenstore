@@ -9,26 +9,25 @@ const fieldClass =
 const labelClass = 'mb-1.5 block text-[10px] font-semibold text-[#656e63]'
 
 export function SuppliersPage() {
-  const { suppliers, inventory, addSupplier } = useOutletContext<AppOutletContext>()
+  const { suppliers, inventory, addSupplier, showFeedback } =
+    useOutletContext<AppOutletContext>()
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
-  const [notice, setNotice] = useState('')
-  const [noticeIsError, setNoticeIsError] = useState(false)
-
   function submitSupplier(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const normalizedEmail = normalizeEmail(email)
     if (!hasRequiredText(name) || !isValidEmail(normalizedEmail)) {
-      setNotice('Enter a supplier name and a valid email address.')
-      setNoticeIsError(true)
+      showFeedback({
+        type: 'failure',
+        message: 'Enter a supplier name and a valid email address.',
+      })
       return
     }
     const added = addSupplier({ name, phone, email: normalizedEmail })
     if (!added) {
-      setNotice('A supplier with that name already exists.')
-      setNoticeIsError(true)
+      showFeedback({ type: 'failure', message: 'A supplier with that name already exists.' })
       return
     }
 
@@ -36,8 +35,7 @@ export function SuppliersPage() {
     setPhone('')
     setEmail('')
     setShowForm(false)
-    setNotice('Supplier created.')
-    setNoticeIsError(false)
+    showFeedback({ type: 'success', message: 'Supplier created.' })
   }
 
   return (
@@ -54,25 +52,13 @@ export function SuppliersPage() {
         </div>
         <button
           type="button"
-          onClick={() => {
-            setShowForm((visible) => !visible)
-            setNotice('')
-          }}
+          onClick={() => setShowForm((visible) => !visible)}
           className="inline-flex h-10 items-center gap-2 bg-[#344a35] px-4 text-[12px] font-semibold text-white hover:bg-[#293c2b]"
         >
           {showForm ? <X size={15} /> : <Plus size={15} />}
           {showForm ? 'Close form' : 'Add supplier'}
         </button>
       </div>
-
-      {notice && (
-        <p
-          role="status"
-          className={`mt-4 border px-4 py-3 text-[12px] ${noticeIsError ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
-        >
-          {notice}
-        </p>
-      )}
 
       {showForm && (
         <form

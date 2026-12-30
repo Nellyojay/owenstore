@@ -5,23 +5,26 @@ import type { AppOutletContext } from '../types'
 import { hasRequiredText } from '../../utils/inputGuards'
 
 export function CollectionsPage() {
-  const { inventory, collections, addCollection } = useOutletContext<AppOutletContext>()
+  const { inventory, collections, addCollection, showFeedback } =
+    useOutletContext<AppOutletContext>()
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [notice, setNotice] = useState('')
 
   function submitCollection(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!hasRequiredText(name)) {
-      setNotice('Collection name is required.')
+      showFeedback({ type: 'failure', message: 'Collection name is required.' })
       return
     }
-    addCollection({ name, description })
+    if (!addCollection({ name, description })) {
+      showFeedback({ type: 'failure', message: 'Could not create the collection.' })
+      return
+    }
     setName('')
     setDescription('')
     setShowForm(false)
-    setNotice('Collection created.')
+    showFeedback({ type: 'success', message: 'Collection created.' })
   }
 
   return (
@@ -39,24 +42,13 @@ export function CollectionsPage() {
           </p>
         </div>
         <button
-          onClick={() => {
-            setShowForm((visible) => !visible)
-            setNotice('')
-          }}
+          onClick={() => setShowForm((visible) => !visible)}
           className="inline-flex h-10 items-center gap-2 bg-[#344a35] px-4 text-[12px] font-semibold text-white hover:bg-[#293c2b]"
         >
           {showForm ? <X size={15} /> : <Plus size={15} />}
           {showForm ? 'Close form' : 'Create collection'}
         </button>
       </div>
-      {notice && (
-        <p
-          role="status"
-          className="mt-4 border border-[#d5e2cb] bg-[#edf3e8] px-4 py-3 text-[12px] text-[#435b3d]"
-        >
-          {notice}
-        </p>
-      )}
       {showForm && (
         <form
           onSubmit={submitCollection}

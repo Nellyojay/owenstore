@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Header } from './components/header'
+import { FeedbackModal } from './components/feedback-modal'
 import {
   loadStoreFromLocalStorage,
   persistStore,
@@ -26,6 +27,7 @@ import {
 } from '../utils/inputGuards'
 import type {
   AppOutletContext,
+  AppFeedback,
   CollectionInput,
   InventoryInput,
   InventoryItem,
@@ -92,7 +94,7 @@ export function App() {
   const isLoginPage = location.pathname === '/'
   const [, setStoreVersion] = useState(0)
   const [persistenceNotice, setPersistenceNotice] = useState('')
-  const [persistenceFailed, setPersistenceFailed] = useState(false)
+  const [feedback, setFeedback] = useState<AppFeedback | null>(null)
   const inventory = store.products.map(toInventoryItem)
   const collections = store.collections
   const restocks = toRestockRecords(store.purchases)
@@ -100,7 +102,6 @@ export function App() {
   const profit = calculateProfit(store.sales)
 
   function showSyncStatus(status: StoreSyncStatus) {
-    setPersistenceFailed(false)
     if (status === 'synced') {
       setPersistenceNotice('')
     } else if (status === 'pending') {
@@ -129,35 +130,36 @@ export function App() {
         .then((status) => {
           setStoreVersion((version) => version + 1)
           if (sessionError) {
-            setPersistenceFailed(true)
             setPersistenceNotice(`Saved locally, but session data could not be read: ${sessionError}`)
+            setFeedback({
+              type: 'failure',
+              message: `The changes were saved locally, but session data could not be read: ${sessionError}`,
+            })
           } else if (!storeId && hasPendingStoreSync()) {
-            setPersistenceFailed(false)
             setPersistenceNotice('Saved locally. Sign in to sync your changes.')
           } else {
             showSyncStatus(status)
           }
         })
         .catch((error) => {
-          setPersistenceFailed(true)
-          setPersistenceNotice(
-            `Saved locally, but sync failed: ${error instanceof Error ? error.message : 'Unknown error.'}`,
-          )
+          const message = error instanceof Error ? error.message : 'Unknown error.'
+          setPersistenceNotice('Saved locally, but sync failed. It will retry when possible.')
+          setFeedback({ type: 'failure', message: `Saved locally, but sync failed: ${message}` })
         })
     } catch (error) {
       try {
         storeToLocalStorage()
       } catch (storageError) {
-        setPersistenceFailed(true)
-        setPersistenceNotice(
-          storageError instanceof Error ? storageError.message : 'Unable to save local store data.',
-        )
+        const message =
+          storageError instanceof Error ? storageError.message : 'Unable to save local store data.'
+        setPersistenceNotice(message)
+        setFeedback({ type: 'failure', message })
         return
       }
-      setPersistenceFailed(true)
-      setPersistenceNotice(
-        error instanceof Error ? error.message : 'Unable to queue store data for syncing.',
-      )
+      const message =
+        error instanceof Error ? error.message : 'Unable to queue store data for syncing.'
+      setPersistenceNotice(message)
+      setFeedback({ type: 'failure', message })
     }
   }
 
@@ -185,10 +187,10 @@ export function App() {
         }
       } catch (error) {
         if (isCurrent) {
-          setPersistenceFailed(true)
-          setPersistenceNotice(
-            `Showing locally saved data; sync failed: ${error instanceof Error ? error.message : 'Unable to load store data.'}`,
-          )
+          const message =
+            error instanceof Error ? error.message : 'Unable to load store data.'
+          setPersistenceNotice('Showing locally saved data; sync failed.')
+          setFeedback({ type: 'failure', message: `Store sync failed: ${message}` })
         }
       }
     }
@@ -213,7 +215,7 @@ export function App() {
 
   function addItem(item: InventoryInput) {
     const supplier = store.suppliers.find((entry) => entry.id === item.supplierId)
-    if (!supplier || !normalizeName(item.name)) return
+    if (!supplier || !normalizeName(item.name)) return false
     addProduct({
       name: normalizeName(item.name),
       collectionId: item.collectionId,
@@ -229,11 +231,12 @@ export function App() {
       lastRestocked: new Date().toISOString().slice(0, 10),
     })
     refreshStore()
+    return true
   }
 
   function addCollection(collection: CollectionInput) {
     const name = normalizeName(collection.name)
-    if (!name) return
+    if (!name) return false
     store.collections.unshift({
       name,
       description: normalizeDescription(collection.description),
@@ -241,6 +244,7 @@ export function App() {
       abbreviation: formatCollectionAbbreviation(name),
     })
     refreshStore()
+    return true
   }
 
   function addSupplier(input: SupplierInput) {
@@ -273,7 +277,9 @@ export function App() {
       })),
       date: input.date,
     })
-    if (purchase) refreshStore()
+    if (!purchase) return false
+    refreshStore()
+    return true
   }
 
   function recordSale(input: SaleInput) {
@@ -297,6 +303,7 @@ export function App() {
     restocks,
     sales,
     profit,
+    showFeedback: setFeedback,
     addItem,
     addCollection,
     addSupplier,
@@ -309,8 +316,8 @@ export function App() {
       {!isLoginPage && <Header />}
       {persistenceNotice && (
         <p
-          role={persistenceFailed ? 'alert' : 'status'}
-          className={`fixed bottom-4 right-4 z-40 max-w-md border px-4 py-3 text-[11px] ${persistenceFailed ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
+          role="status"
+          className="fixed bottom-4 right-4 z-40 max-w-md border border-[#d5e2cb] bg-[#edf3e8] px-4 py-3 text-[11px] text-[#435b3d]"
         >
           {persistenceNotice}
         </p>
@@ -318,6 +325,7 @@ export function App() {
       <div className={isLoginPage ? 'min-h-screen' : 'min-h-screen lg:pl-60'}>
         <Outlet context={outletContext} />
       </div>
+      <FeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />
     </div>
   )
 }

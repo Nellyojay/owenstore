@@ -21,7 +21,7 @@ const NEW_COLLECTION = '__new_collection__'
 const NEW_SUPPLIER = '__new_supplier__'
 
 export function InventoryPage() {
-  const { inventory, collections, suppliers, addItem, addCollection, addSupplier } =
+  const { inventory, collections, suppliers, addItem, addCollection, addSupplier, showFeedback } =
     useOutletContext<AppOutletContext>()
   const [searchParams] = useSearchParams()
   const requestedCollectionId = searchParams.get('collection')
@@ -32,8 +32,6 @@ export function InventoryPage() {
   const [search, setSearch] = useState('')
   const [collectionFilter, setCollectionFilter] = useState(() => collectionFromLink ?? 'all')
   const [showForm, setShowForm] = useState(false)
-  const [notice, setNotice] = useState('')
-  const [noticeIsError, setNoticeIsError] = useState(false)
   const [modelsText, setModelsText] = useState('')
   const [newCollectionName, setNewCollectionName] = useState('')
   const [newSupplierName, setNewSupplierName] = useState('')
@@ -63,21 +61,18 @@ export function InventoryPage() {
   function submitItem(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!hasRequiredText(draft.name)) {
-      setNotice('Part name is required.')
-      setNoticeIsError(true)
+      showFeedback({ type: 'failure', message: 'Part name is required.' })
       return
     }
 
     const collectionName = normalizeName(newCollectionName)
     const supplierName = normalizeName(newSupplierName)
     if (draft.collectionId === NEW_COLLECTION && !hasRequiredText(collectionName)) {
-      setNotice('Collection name is required.')
-      setNoticeIsError(true)
+      showFeedback({ type: 'failure', message: 'Collection name is required.' })
       return
     }
     if (draft.supplierId === NEW_SUPPLIER && !hasRequiredText(supplierName)) {
-      setNotice('Supplier name is required.')
-      setNoticeIsError(true)
+      showFeedback({ type: 'failure', message: 'Supplier name is required.' })
       return
     }
 
@@ -90,7 +85,10 @@ export function InventoryPage() {
       if (existingCollection) {
         collectionId = existingCollection.id
       } else {
-        addCollection({ name: collectionName, description: '' })
+        if (!addCollection({ name: collectionName, description: '' })) {
+          showFeedback({ type: 'failure', message: 'Could not create the collection.' })
+          return
+        }
         collectionId =
           collections.find(
             (collection) =>
@@ -112,16 +110,21 @@ export function InventoryPage() {
             (supplier) =>
               normalizeSearchQuery(supplier.name) === normalizeSearchQuery(supplierName),
           )?.id ?? ''
+      } else {
+        showFeedback({ type: 'failure', message: 'Could not create the supplier.' })
+        return
       }
     }
 
     if (!collectionId || !supplierId) {
-      setNotice('Could not create the collection or supplier. Please try again.')
-      setNoticeIsError(true)
+      showFeedback({
+        type: 'failure',
+        message: 'Could not find the selected collection or supplier. Please try again.',
+      })
       return
     }
 
-    addItem({
+    const added = addItem({
       ...draft,
       collectionId,
       supplierId,
@@ -135,6 +138,10 @@ export function InventoryPage() {
         .map(normalizeName)
         .filter(Boolean),
     })
+    if (!added) {
+      showFeedback({ type: 'failure', message: 'Could not add the part to inventory.' })
+      return
+    }
     setDraft({
       name: '',
       collectionId: defaultCollectionId || collectionId,
@@ -147,9 +154,8 @@ export function InventoryPage() {
     setModelsText('')
     setNewCollectionName('')
     setNewSupplierName('')
-    setNotice('Part added to inventory.')
-    setNoticeIsError(false)
     setShowForm(false)
+    showFeedback({ type: 'success', message: 'Part added to inventory.' })
   }
 
   return (
@@ -170,8 +176,6 @@ export function InventoryPage() {
         <button
           onClick={() => {
             setShowForm((visible) => !visible)
-            setNotice('')
-            setNoticeIsError(false)
           }}
           className="inline-flex h-10 items-center gap-2 bg-[#344a35] px-4 text-[12px] font-semibold text-white hover:bg-[#293c2b]"
         >
@@ -179,15 +183,6 @@ export function InventoryPage() {
           {showForm ? 'Close form' : 'Add part'}
         </button>
       </div>
-
-      {notice && (
-        <p
-          role="status"
-          className={`mt-4 border px-4 py-3 text-[12px] ${noticeIsError ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
-        >
-          {notice}
-        </p>
-      )}
 
       {showForm && (
         <form

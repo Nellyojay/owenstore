@@ -23,7 +23,7 @@ type PendingRestockItem = {
 }
 
 export function RestocksPage() {
-  const { inventory, collections, suppliers, restocks, receiveRestock } =
+  const { inventory, collections, suppliers, restocks, receiveRestock, showFeedback } =
     useOutletContext<AppOutletContext>()
   const [searchParams] = useSearchParams()
   const requestedItemId = searchParams.get('item')
@@ -43,7 +43,6 @@ export function RestocksPage() {
   })
   const [date, setDate] = useState(todayISO())
   const [notice, setNotice] = useState('')
-  const [noticeIsError, setNoticeIsError] = useState(false)
   const [pendingItems, setPendingItems] = useState<PendingRestockItem[]>([])
   const selectedItem = inventory.find((item) => item.id === selectedItemId)
   const selectedSupplier = suppliers.find((supplier) => supplier.id === selectedSupplierId)
@@ -81,10 +80,13 @@ export function RestocksPage() {
   }
 
   function addPendingItem() {
+    setNotice('')
     if (!selectedItem || quantityValue <= 0 || !unitPrice.trim() || unitPriceValue < 0) return
     if (hasSupplierMismatch) {
-      setNotice(`Add items from ${pendingSupplier} to this restock.`)
-      setNoticeIsError(true)
+      showFeedback({
+        type: 'failure',
+        message: `Add items from ${pendingSupplier} to this restock.`,
+      })
       return
     }
 
@@ -104,13 +106,19 @@ export function RestocksPage() {
     setProductQuery('')
     setUnitPrice('')
     setNotice('Item added to this restock.')
-    setNoticeIsError(false)
   }
 
   function submitRestock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pendingItems.length === 0) return
-    receiveRestock({
+    setNotice('')
+    if (pendingItems.length === 0) {
+      showFeedback({
+        type: 'failure',
+        message: 'Add at least one item before recording a restock.',
+      })
+      return
+    }
+    const saved = receiveRestock({
       items: pendingItems.map((item) => ({
         itemId: item.productId,
         quantity: item.quantity,
@@ -118,10 +126,18 @@ export function RestocksPage() {
       })),
       date,
     })
-    setNotice(
-      `${pendingItems.length} item${pendingItems.length === 1 ? '' : 's'} restocked. Total: ${formatAmount(totalPrice)}.`,
-    )
-    setNoticeIsError(false)
+    if (!saved) {
+      showFeedback({
+        type: 'failure',
+        message: 'Restock could not be recorded. Check the selected items and try again.',
+      })
+      return
+    }
+    setNotice('')
+    showFeedback({
+      type: 'success',
+      message: `${pendingItems.length} item${pendingItems.length === 1 ? '' : 's'} restocked. Total: ${formatAmount(totalPrice)}.`,
+    })
     setPendingItems([])
   }
 
@@ -308,7 +324,7 @@ export function RestocksPage() {
             type="button"
             onClick={addPendingItem}
             disabled={!selectedSupplierId || !selectedItem || quantityValue < 1 || !unitPrice.trim() || unitPriceValue < 0 || hasSupplierMismatch}
-            className="flex h-9 w-full items-center justify-center gap-2 border border-[#dfe3da] text-[11px] font-semibold text-[#526b45] hover:bg-[#f3f5ef] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex h-9 w-full items-center justify-center gap-2 border border-[#dfe3da] text-[11px] font-semibold text-white bg-[#344a35] hover:bg-[#293c2b] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Plus size={14} /> Add item to restock
           </button>
@@ -325,7 +341,10 @@ export function RestocksPage() {
                   <span className="text-[10px] text-[#737a70]">{pendingItems.length} items</span>
                   <button
                     type="button"
-                    onClick={() => setPendingItems([])}
+                    onClick={() => {
+                      setPendingItems([])
+                      setNotice('')
+                    }}
                     className="inline-flex h-7 items-center gap-1.5 px-2 text-[10px] font-semibold text-[#a85c39] hover:bg-[#fbf0ea]"
                   >
                     <Trash2 size={12} /> Clear items
@@ -388,7 +407,7 @@ export function RestocksPage() {
           {notice && (
             <p
               role="status"
-              className={`border px-3 py-2 text-[11px] ${noticeIsError ? 'border-[#e7c8b7] bg-[#fbf0ea] text-[#975334]' : 'border-[#d5e2cb] bg-[#edf3e8] text-[#435b3d]'}`}
+              className="border border-[#d5e2cb] bg-[#edf3e8] px-3 py-2 text-[11px] text-[#435b3d]"
             >
               {notice}
             </p>
