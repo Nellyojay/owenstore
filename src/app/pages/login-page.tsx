@@ -1,12 +1,67 @@
 import { useState, type FormEvent } from 'react'
 import { Wrench } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
+import { createSession, SESSION_STORAGE_KEY } from '../../utils/createSession'
 
 export function LoginPage() {
   const [notice, setNotice] = useState('')
+  const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const navigate = useNavigate()
 
-  function submitLogin(event: FormEvent<HTMLFormElement>) {
+  async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setNotice('Password sign-in is not configured yet.')
+    if (!password) {
+      setNotice('Please enter your password.')
+      return
+    }
+
+    setNotice('')
+    setIsSubmitting(true)
+    try {
+      const { data, error } = await supabase
+        .from('a_owenstore')
+        .select('password')
+        .eq('password', password)
+        .maybeSingle()
+
+      if (error) {
+        setNotice(`Unable to verify password: ${error.message}`)
+        return
+      }
+      if (!data) {
+        setNotice('Incorrect password.')
+        return
+      }
+
+      const session = createSession()
+
+      const { error: sessionError } = await supabase
+        .from('a_owenstore')
+        .update({
+          logged_in: true,
+          logged_out: false,
+          session: session.id,
+          last_logged_in: session.createdAt
+        })
+        .eq('password', password)
+
+      if (sessionError) {
+        setNotice(`Unable to start session: ${sessionError.message}`)
+        return
+      } else {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
+      };
+
+      navigate('/overview')
+    } catch (error) {
+      setNotice(
+        error instanceof Error ? error.message : 'Unable to verify password. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -38,14 +93,19 @@ export function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
-            onChange={() => setNotice('')}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value)
+              setNotice('')
+            }}
             className="h-11 w-full border border-[#dfe3da] bg-white px-3 text-[13px] text-[#29362d] outline-none focus:border-[#788c68]"
           />
           <button
             type="submit"
+            disabled={isSubmitting}
             className="mt-4 h-11 w-full bg-[#344a35] text-[12px] font-semibold text-white transition-colors hover:bg-[#293c2b]"
           >
-            Sign in
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
           {notice && (
             <p role="status" className="mt-3 text-[11px] text-[#975334]">
