@@ -155,7 +155,7 @@ export function LandingPage() {
                 <div>
                   <p className="text-[11px] font-medium text-[#737a70]">{label}</p>
                   <p
-                    className={`mt-2 text-[16px] font-semibold tabular-nums tracking-[-0.03em] ${alert ? 'text-[#a85c39]' : 'text-[#26342b]'}`}
+                    className={`mt-2 text-[16px] font-semibold tabular-nums tracking-[-0.03em] ${alert ? 'text-[#c51d14]' : 'text-[#26342b]'}`}
                   >
                     {value}
                   </p>
@@ -256,7 +256,7 @@ export function LandingPage() {
                       </td>
                       <td className="px-4 py-3 font-mono text-[10px] text-[#7e857b]">{item.sku}</td>
                       <td className="px-4 py-3">
-                        <span className="font-semibold tabular-nums text-[#a85c39]">
+                        <span className="font-semibold tabular-nums text-[#c51d14]">
                           {item.stock}
                         </span>
                       </td>
