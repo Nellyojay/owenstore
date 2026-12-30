@@ -80,6 +80,7 @@ function toSaleRecords(sales: Sale[]): SaleRecord[] {
 
 export function App() {
   const location = useLocation()
+  const isLoginPage = location.pathname === '/'
   const [, setStoreVersion] = useState(0)
   const inventory = store.products.map(toInventoryItem)
   const collections = store.collections
@@ -190,8 +191,8 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f3f4ef] text-[#252e28]">
-      <Header />
-      <div className="min-h-screen lg:pl-60">
+      {!isLoginPage && <Header />}
+      <div className={isLoginPage ? 'min-h-screen' : 'min-h-screen lg:pl-60'}>
         <Outlet context={outletContext} />
       </div>
     </div>

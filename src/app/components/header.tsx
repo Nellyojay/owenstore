@@ -14,7 +14,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 const navigation = [
-  { to: '/', label: 'Overview', icon: Gauge, end: true },
+  { to: '/overview', label: 'Overview', icon: Gauge, end: true },
   { to: '/inventory', label: 'Inventory', icon: Boxes },
   { to: '/products', label: 'Product search', icon: Search },
   { to: '/collections', label: 'Collections', icon: Tags },
@@ -46,7 +46,7 @@ export function Header() {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-[#e2e5dc] bg-[#fbfcf8] px-5 py-6 lg:flex">
-        <Link to="/" className="flex items-center gap-3 px-2">
+        <Link to="/overview" className="flex items-center gap-3 px-2">
           <span className="flex h-9 w-9 items-center justify-center bg-[#344a35] text-[#e2efaa]">
             <Wrench size={19} strokeWidth={1.8} />
           </span>
@@ -79,7 +79,7 @@ export function Header() {
         >
           {menuOpen ? <X size={19} strokeWidth={1.8} /> : <Menu size={19} strokeWidth={1.8} />}
         </button>
-        <Link to="/" className="flex items-center gap-2 text-[14px] font-bold text-[#29362d]">
+        <Link to="/overview" className="flex items-center gap-2 text-[14px] font-bold text-[#29362d]">
           <Wrench size={18} className="text-[#526b45]" /> Owenstore
         </Link>
         {menuOpen && (
