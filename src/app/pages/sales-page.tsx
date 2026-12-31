@@ -276,6 +276,7 @@ export function SalesPage() {
               />
             </label>
           </div>
+
           <button
             type="button"
             onClick={addPendingItem}
