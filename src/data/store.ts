@@ -11,7 +11,7 @@ export const store: Store = {
   stockMovements: [],
 }
 
-const DATA_STORE = 'owenstore_data'
+export const DATA_STORE = 'owenstore_data'
 const PENDING_STORE = 'owenstore_data_pending'
 export type StoreSyncStatus = 'synced' | 'pending' | 'offline'
 let syncQueue: Promise<void> = Promise.resolve()

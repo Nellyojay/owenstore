@@ -15,6 +15,7 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { SESSION_STORAGE_KEY } from '../../utils/createSession'
+import { DATA_STORE } from '../../data/store'
 
 const navigation = [
   { to: '/overview', label: 'Overview', icon: Gauge, end: true },
@@ -81,6 +82,7 @@ export function Header() {
       }
 
       localStorage.removeItem(SESSION_STORAGE_KEY)
+      localStorage.removeItem(DATA_STORE)
       navigate('/')
     } catch (error) {
       setLogoutError(
