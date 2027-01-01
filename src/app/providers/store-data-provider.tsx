@@ -82,10 +82,9 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
           setStoreId(cachedStore.id)
           setStoreData(cachedStore.data)
           setIsStoreDataLoading(false)
-          return
         }
       } catch (error) {
-        return;
+        // If there's an error reading the cached store data, we can log it and continue to fetch from the backend.
       }
 
       try {
@@ -94,8 +93,6 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
           .select('id, created_at, data, user_name')
           .eq('auth_id', authId)
           .maybeSingle()
-
-        if (!isCurrent) return
 
         if (error) {
           setStoreDataError(error.message)

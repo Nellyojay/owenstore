@@ -5,11 +5,10 @@ import { FeedbackModal } from './components/feedback-modal'
 import { useAuthentication } from './providers/authentication-provider'
 import { useStoreData } from './providers/store-data-provider'
 import {
-  loadStoreFromLocalStorage,
   persistStore,
-  refetchStore,
   store,
   storeToLocalStorage,
+  hydrateStore,
   hasPendingStoreSync,
   type StoreSyncStatus,
 } from '../data/store'
@@ -92,9 +91,10 @@ function toSaleRecords(sales: Sale[]): SaleRecord[] {
 
 export function App() {
   const location = useLocation()
-  const isProtectedPage = location.pathname !== '/' && location.pathname !== '/sign-up'
+  const isProtectedPage =
+    location.pathname !== '/' && location.pathname !== '/sign-up' && location.pathname !== '/welcome'
   const { isAuthenticated, isLoading: isAuthLoading } = useAuthentication()
-  const { storeId, isStoreDataLoading, storeDataError } = useStoreData()
+  const { storeId, storeData, isStoreDataLoading, storeDataError } = useStoreData()
   const [, setStoreVersion] = useState(0)
   const [persistenceNotice, setPersistenceNotice] = useState('')
   const [feedback, setFeedback] = useState<AppFeedback | null>(null)
@@ -158,59 +158,44 @@ export function App() {
   }, [location.pathname])
 
   useEffect(() => {
-    if (
-      !isProtectedPage ||
-      isAuthLoading ||
-      isStoreDataLoading ||
-      !isAuthenticated ||
-      !storeId
-    ) return
-    let isCurrent = true
+    if (!storeData) return
+    hydrateStore(storeData)
+    setStoreVersion((version) => version + 1)
+  }, [storeData])
+
+  useEffect(() => {
+    if (!isProtectedPage || isAuthLoading || isStoreDataLoading || !isAuthenticated || !storeId) {
+      return
+    }
     const activeStoreId = storeId
 
-    async function loadStore() {
-      try {
-        loadStoreFromLocalStorage()
-        if (isCurrent) setStoreVersion((version) => version + 1)
-        const status = await refetchStore(activeStoreId, location.pathname === '/overview')
-        if (isCurrent) {
+    function syncWhenOnline() {
+      void persistStore(activeStoreId)
+        .then((status) => {
           setStoreVersion((version) => version + 1)
           showSyncStatus(status)
-        }
-      } catch (error) {
-        if (isCurrent) {
-          const message =
-            error instanceof Error ? error.message : 'Unable to load store data.'
-          setPersistenceNotice('Showing locally saved data; sync failed.')
-          setFeedback({ type: 'failure', message: `Store sync failed: ${message}` })
-        }
-      }
-    }
-
-    function loadWhenOnline() {
-      void loadStore()
+        })
+        .catch((error) => {
+          const message = error instanceof Error ? error.message : 'Unknown error.'
+          setPersistenceNotice('Could not sync store data.')
+          setFeedback({ type: 'failure', message: `Could not sync store data: ${message}` })
+        })
     }
 
     function showOfflineStatus() {
-      if (isCurrent) showSyncStatus('offline')
+      showSyncStatus('offline')
     }
 
-    void loadStore()
-    window.addEventListener('online', loadWhenOnline)
+    window.addEventListener('online', syncWhenOnline)
     window.addEventListener('offline', showOfflineStatus)
+
+    if (!navigator.onLine) showOfflineStatus()
+
     return () => {
-      isCurrent = false
-      window.removeEventListener('online', loadWhenOnline)
+      window.removeEventListener('online', syncWhenOnline)
       window.removeEventListener('offline', showOfflineStatus)
     }
-  }, [
-    isAuthenticated,
-    isAuthLoading,
-    isProtectedPage,
-    isStoreDataLoading,
-    location.pathname,
-    storeId,
-  ])
+  }, [isAuthenticated, isAuthLoading, isProtectedPage, isStoreDataLoading, storeId])
 
   if (isAuthLoading || (!isProtectedPage && isStoreDataLoading)) {
     return (
@@ -224,7 +209,7 @@ export function App() {
     return <Navigate to="/" replace />
   }
 
-  if (!isProtectedPage && isAuthenticated) {
+  if ((location.pathname === '/' || location.pathname === '/sign-up') && isAuthenticated) {
     return <Navigate to="/overview" replace />
   }
 

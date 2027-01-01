@@ -39,6 +39,11 @@ function replaceStore(data: Store) {
   store.stockMovements.splice(0, store.stockMovements.length, ...data.stockMovements)
 }
 
+export function hydrateStore(data: Store) {
+  replaceStore(data)
+  storeToLocalStorage()
+}
+
 function readLocalStore(): Store | null {
   const savedStore = localStorage.getItem(DATA_STORE)
   if (!savedStore) return null

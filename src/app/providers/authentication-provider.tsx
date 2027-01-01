@@ -59,9 +59,13 @@ export function AuthenticationProvider({ children }: { children: ReactNode }) {
   }
 
   async function signUp(email: string, password: string) {
+    const redirectUrl = `http://nellyojay.github.io/owenstore/#/welcome`
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        emailRedirectTo: redirectUrl,
+      },
     })
     if (!error) setSession(data.session)
     return {

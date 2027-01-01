@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Wrench } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuthentication } from '../providers/authentication-provider'
+import { FeedbackModal } from '../components/feedback-modal'
+import type { AppFeedback } from '../types'
 
 export function SignUpPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [notice, setNotice] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const navigate = useNavigate()
+  const [feedback, setFeedback] = useState<AppFeedback | null>(null)
   const { signUp } = useAuthentication()
 
   async function submitSignUp(event: FormEvent<HTMLFormElement>) {
@@ -17,16 +19,21 @@ export function SignUpPage() {
     setIsSubmitting(true)
 
     try {
-      const { error, needsEmailConfirmation } = await signUp(email, password)
+      const { error, needsEmailConfirmation } = await signUp(
+        email,
+        password
+      )
       if (error) {
         setNotice(error.message)
         return
       }
       if (needsEmailConfirmation) {
-        setNotice('Check your email to confirm your account before signing in.')
+        setFeedback({
+          type: 'success',
+          message: 'Check your email from Supabase for a confirmation link, then return to sign in.',
+        })
         return
       }
-      navigate('/overview')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Unable to create your account.')
     } finally {
@@ -98,6 +105,7 @@ export function SignUpPage() {
           </Link>
         </p>
       </section>
+      <FeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />
     </main>
   )
 }
