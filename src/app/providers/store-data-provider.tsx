@@ -4,6 +4,8 @@ import type { Store } from '../../data/types'
 import { supabase } from '../../lib/supabase'
 import { useAuthentication } from './authentication-provider'
 
+const STORE_DATA_CACHE_KEY = 'owenstore_store_data'
+
 const EMPTY_STORE: Store = {
   collections: [],
   products: [],
@@ -13,8 +15,32 @@ const EMPTY_STORE: Store = {
   stockMovements: [],
 }
 
-function createStoreId(): string {
-  return globalThis.crypto.randomUUID()
+type CachedStoreData = {
+  id: string
+  data: Store
+}
+
+function readCachedStore(): CachedStoreData | null {
+  const cached = localStorage.getItem(STORE_DATA_CACHE_KEY)
+  if (!cached) return null
+
+  const parsed: unknown = JSON.parse(cached)
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !('id' in parsed) ||
+    typeof parsed.id !== 'string' ||
+    !('data' in parsed) ||
+    typeof parsed.data !== 'object'
+  ) {
+    throw new Error('Cached store data is invalid.')
+  }
+
+  return parsed as CachedStoreData
+}
+
+function cacheStore(store: CachedStoreData) {
+  localStorage.setItem(STORE_DATA_CACHE_KEY, JSON.stringify(store))
 }
 
 type StoreDataContextValue = {
@@ -49,46 +75,72 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
     setIsStoreDataLoading(true)
     setStoreDataError(null)
 
-    void supabase
-      .from('stores')
-      .select('id, created_at, data, user_name')
-      .maybeSingle()
-      .then(({ data, error }) => {
+    const loadStoreData = async () => {
+      try {
+        const cachedStore = readCachedStore()
+        if (cachedStore) {
+          setStoreId(cachedStore.id)
+          setStoreData(cachedStore.data)
+          setIsStoreDataLoading(false)
+          return
+        }
+      } catch (error) {
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('stores')
+          .select('id, created_at, data, user_name')
+          .eq('auth_id', authId)
+          .maybeSingle()
+
         if (!isCurrent) return
+
         if (error) {
           setStoreDataError(error.message)
           setStoreId(null)
           setStoreData(null)
         } else if (data) {
-          setStoreId(data.id)
-          setStoreData(data.data as Store)
+          const loadedStore = { id: data.id, data: data.data as Store }
+          cacheStore(loadedStore)
+          setStoreId(loadedStore.id)
+          setStoreData(loadedStore.data)
         } else {
-          const storeId = createStoreId()
-          void supabase
+          const { data: createdStore, error: createError } = await supabase
             .from('stores')
             .insert({
-              id: storeId,
-              user_name: `owenstore-${storeId.replace('-', '').slice(0, 6)}`,
+              auth_id: authId,
+              user_name: `owenstore-${authId.replaceAll('-', '').slice(0, 8)}`,
               data: EMPTY_STORE,
             })
             .select('id, data')
             .single()
-            .then(({ data: createdStore, error: createError }) => {
-              if (!isCurrent) return
-              if (createError) {
-                setStoreDataError(createError.message)
-                setStoreId(null)
-                setStoreData(null)
-              } else {
-                setStoreId(createdStore.id)
-                setStoreData(createdStore.data as Store)
-              }
-              setIsStoreDataLoading(false)
-            })
-          return
+
+          if (!isCurrent) return
+
+          if (createError) {
+            setStoreDataError(createError.message)
+            setStoreId(null)
+            setStoreData(null)
+          } else {
+            const loadedStore = { id: createdStore.id, data: createdStore.data as Store }
+            cacheStore(loadedStore)
+            setStoreId(loadedStore.id)
+            setStoreData(loadedStore.data)
+          }
         }
-        setIsStoreDataLoading(false)
-      })
+      } catch (error) {
+        if (!isCurrent) return
+        setStoreDataError(error instanceof Error ? error.message : 'Unable to load store data.')
+        setStoreId(null)
+        setStoreData(null)
+      } finally {
+        if (isCurrent) setIsStoreDataLoading(false)
+      }
+    }
+
+    void loadStoreData()
 
     return () => {
       isCurrent = false
