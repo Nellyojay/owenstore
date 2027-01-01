@@ -5,6 +5,7 @@ import { formatAmount, formatDate } from '../constants/format'
 import type { AppOutletContext, InventoryInput } from '../types'
 import { normalizeNumberInput } from '../../utils/normalizeNumberInput'
 import { hasRequiredText, normalizeName, normalizeSearchQuery } from '../../utils/inputGuards'
+import { Table } from '../components/table'
 
 const fieldClass =
   'h-10 w-full app-border secondary-background px-3 text-[12px] primary-text outline-none focus:border-[var(--light-button)]'
@@ -363,76 +364,98 @@ export function InventoryPage() {
             </select>
           </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-230 text-left">
-            <thead className="secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text">
-              <tr>
-                <th className="px-4 py-3">Part</th>
-                <th className="px-3 py-3">SKU</th>
-                <th className="px-3 py-3">Collection</th>
-                <th className="px-3 py-3 text-right">On hand</th>
-                <th className="px-3 py-3 text-right">Reorder at</th>
-                <th className="px-3 py-3 text-right">Unit cost</th>
-                <th className="px-3 py-3 text-right">Sale price</th>
-                <th className="px-4 py-3">Supplier</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleItems.map((item) => {
-                const collection = collections.find((entry) => entry.id === item.collectionId)
-                const needsRestock = item.stock <= item.reorderPoint
-                return (
-                  <tr key={item.id} className="app-border-top secondary-background-hover">
-                    <td className="px-4 py-3">
-                      <p className="text-[12px] font-medium primary-text">{item.name}</p>
-                      <p className="mt-1 text-[10px] muted-text">
-                        Updated {formatDate(item.lastRestocked)}
-                      </p>
-                    </td>
-                    <td className="px-3 py-3 font-mono text-[10px] muted-text">{item.sku}</td>
-                    <td className="px-3 py-3 text-[10px] muted-text">
-                      {collection?.name ?? 'Unassigned'}
-                    </td>
-                    <td className="px-3 py-3 text-right">
-                      <span
-                        className={`text-[12px] font-semibold tabular-nums ${needsRestock ? 'accent-text' : 'primary-text'}`}
-                      >
-                        {item.stock}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3 text-right text-[11px] tabular-nums muted-text">
-                      {item.reorderPoint}
-                    </td>
-                    <td className="px-3 py-3 text-right text-[11px] tabular-nums muted-text">
-                      {formatAmount(item.unitCost)}
-                    </td>
-                    <td className="px-3 py-3 text-right text-[11px] tabular-nums muted-text">
-                      {formatAmount(item.salePrice)}
-                    </td>
-                    <td className="px-4 py-3 text-[10px] muted-text">{item.supplier}</td>
-                    <td className="px-4 py-3 text-right">
-                      <Link
-                        aria-label={`Restock ${item.name}`}
-                        to={`/restocks?item=${item.id}`}
-                        className="inline-flex h-8 items-center gap-1 text-[10px] font-semibold accent-text hover:underline"
-                      >
-                        <ArrowUpRight size={13} /> Restock
-                      </Link>
-                    </td>
-                  </tr>
-                )
-              })}
-              {visibleItems.length === 0 && (
-                <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-[12px] secondary-text">
-                    No parts match these filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          rows={visibleItems}
+          getRowKey={(item) => item.id}
+          minWidthClassName="min-w-230"
+          emptyMessage="No parts match these filters."
+          rowClassName="app-border-top secondary-background-hover"
+          columns={[
+            {
+              key: 'part',
+              label: 'Part',
+              headerClassName: 'px-4',
+              cellClassName: 'px-4',
+              render: (item) => (
+                <>
+                  <p className="text-[12px] font-medium primary-text">{item.name}</p>
+                  <p className="mt-1 text-[10px] muted-text">
+                    Updated {formatDate(item.lastRestocked)}
+                  </p>
+                </>
+              ),
+            },
+            {
+              key: 'sku',
+              label: 'SKU',
+              render: (item) => item.sku,
+              cellClassName: 'font-mono text-[10px] muted-text',
+            },
+            {
+              key: 'collection',
+              label: 'Collection',
+              render: (item) =>
+                collections.find((entry) => entry.id === item.collectionId)?.name ?? 'Unassigned',
+              cellClassName: 'text-[10px] muted-text',
+            },
+            {
+              key: 'on-hand',
+              label: 'On hand',
+              headerClassName: 'text-right',
+              cellClassName: 'text-right',
+              render: (item) => (
+                <span
+                  className={`text-[12px] font-semibold tabular-nums ${item.stock <= item.reorderPoint ? 'accent-text' : 'primary-text'}`}
+                >
+                  {item.stock}
+                </span>
+              ),
+            },
+            {
+              key: 'reorder',
+              label: 'Reorder at',
+              headerClassName: 'text-right',
+              render: (item) => item.reorderPoint,
+              cellClassName: 'text-right text-[11px] tabular-nums muted-text',
+            },
+            {
+              key: 'unit-cost',
+              label: 'Unit cost',
+              headerClassName: 'text-right',
+              render: (item) => formatAmount(item.unitCost),
+              cellClassName: 'text-right text-[11px] tabular-nums muted-text',
+            },
+            {
+              key: 'sale-price',
+              label: 'Sale price',
+              headerClassName: 'text-right',
+              render: (item) => formatAmount(item.salePrice),
+              cellClassName: 'text-right text-[11px] tabular-nums muted-text',
+            },
+            {
+              key: 'supplier',
+              label: 'Supplier',
+              headerClassName: 'px-4',
+              render: (item) => item.supplier,
+              cellClassName: 'px-4 text-[10px] muted-text',
+            },
+            {
+              key: 'actions',
+              label: '',
+              headerClassName: 'px-4',
+              cellClassName: 'px-4 text-right',
+              render: (item) => (
+                <Link
+                  aria-label={`Restock ${item.name}`}
+                  to={`/restocks?item=${item.id}`}
+                  className="inline-flex h-8 items-center gap-1 text-[10px] font-semibold accent-text hover:underline"
+                >
+                  <ArrowUpRight size={13} /> Restock
+                </Link>
+              ),
+            },
+          ]}
+        />
         <div className="flex items-center justify-between app-border-top px-4 py-3 text-[10px] muted-text">
           <span>
             Showing {visibleItems.length} of {inventory.length} parts

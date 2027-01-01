@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { AppOutletContext } from '../types'
 import { hasRequiredText, isValidEmail, normalizeEmail } from '../../utils/inputGuards'
+import { Table } from '../components/table'
 
 const fieldClass =
   'h-10 w-full app-border secondary-background px-3 text-[12px] primary-text outline-none focus:border-[var(--light-button)]'
@@ -110,41 +111,44 @@ export function SuppliersPage() {
           <span className="text-[10px] muted-text">{suppliers.length} records</span>
         </div>
         {suppliers.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-120 text-left">
-              <thead className="secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text">
-                <tr>
-                  <th className="px-4 py-3">Supplier</th>
-                  <th className="px-3 py-3">Phone</th>
-                  <th className="px-3 py-3">Email</th>
-                  <th className="px-4 py-3 text-right">Parts</th>
-                </tr>
-              </thead>
-              <tbody>
-                {suppliers.map((supplier) => {
-                  const partCount = inventory.filter((item) => item.supplier === supplier.name).length
-                  return (
-                    <tr key={supplier.id} className="app-border-top">
-                      <td className="px-4 py-3 text-[11px] font-medium primary-text">
-                        <span className="inline-flex items-center gap-2">
-                          <Truck size={14} className="secondary-text" /> {supplier.name}
-                        </span>
-                      </td>
-                      <td className="px-3 py-3 text-[10px] muted-text">
-                        {supplier.phone || '—'}
-                      </td>
-                      <td className="px-3 py-3 text-[10px] muted-text">
-                        {supplier.email || '—'}
-                      </td>
-                      <td className="px-4 py-3 text-right text-[10px] tabular-nums muted-text">
-                        {partCount}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <Table
+            rows={suppliers}
+            getRowKey={(supplier) => supplier.id}
+            minWidthClassName="min-w-120"
+            columns={[
+              {
+                key: 'supplier',
+                label: 'Supplier',
+                headerClassName: 'px-4',
+                cellClassName: 'px-4 text-[11px] font-medium primary-text',
+                render: (supplier) => (
+                  <span className="inline-flex items-center gap-2">
+                    <Truck size={14} className="secondary-text" /> {supplier.name}
+                  </span>
+                ),
+              },
+              {
+                key: 'phone',
+                label: 'Phone',
+                render: (supplier) => supplier.phone || '—',
+                cellClassName: 'text-[10px] muted-text',
+              },
+              {
+                key: 'email',
+                label: 'Email',
+                render: (supplier) => supplier.email || '—',
+                cellClassName: 'text-[10px] muted-text',
+              },
+              {
+                key: 'parts',
+                label: 'Parts',
+                headerClassName: 'px-4 text-right',
+                cellClassName: 'px-4 text-right text-[10px] tabular-nums muted-text',
+                render: (supplier) =>
+                  inventory.filter((item) => item.supplier === supplier.name).length,
+              },
+            ]}
+          />
         ) : (
           <div className="px-4 py-12 text-center">
             <Truck size={20} className="mx-auto muted-text" />

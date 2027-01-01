@@ -1,65 +1,7 @@
 import type { ReactNode } from 'react'
 
-type DataTableColumn<Row> = {
-  key: string
-  label: string
-  headerClassName?: string
-  cellClassName?: string
-  render: (row: Row) => ReactNode
-}
-
-type DataTableProps<Row> = {
-  rows: Row[]
-  columns: DataTableColumn<Row>[]
-  getRowKey: (row: Row) => string
-  emptyMessage: string
-  minWidthClassName: string
-}
-
-export function DataTable<Row>({
-  rows,
-  columns,
-  getRowKey,
-  emptyMessage,
-  minWidthClassName,
-}: DataTableProps<Row>) {
-  return (
-    <div className="overflow-x-auto">
-      <table className={`w-full ${minWidthClassName} text-left`}>
-        <thead className="secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text">
-          <tr>
-            {columns.map((column) => (
-              <th key={column.key} className={`px-3 py-3 ${column.headerClassName ?? ''}`}>
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={getRowKey(row)} className="app-border-top">
-              {columns.map((column) => (
-                <td key={column.key} className={`px-3 py-3 ${column.cellClassName ?? ''}`}>
-                  {column.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
-          {rows.length === 0 && (
-            <tr>
-              <td
-                colSpan={columns.length}
-                className="px-4 py-10 text-center text-[12px] secondary-text"
-              >
-                {emptyMessage}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-  )
-}
+export { DataTable } from './table'
+export type { DataTableColumn, DataTableProps } from './table'
 
 type TransactionPageLayoutProps = {
   eyebrow: string

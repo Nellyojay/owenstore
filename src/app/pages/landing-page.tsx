@@ -13,6 +13,7 @@ import { store } from '../../data/store'
 import { calculateSaleProfit } from '../../utils/calculations'
 import { formatAmount as formatCurrency } from '../constants/format'
 import type { AppOutletContext } from '../types'
+import { Table } from '../components/table'
 
 const formatAmount = (amount: number) =>
   new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(amount)
@@ -237,45 +238,53 @@ export function LandingPage() {
               Every part is above its reorder point.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-135 text-left">
-                <thead className="secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text">
-                  <tr>
-                    <th className="px-5 py-3">Part</th>
-                    <th className="px-4 py-3">SKU</th>
-                    <th className="px-4 py-3">On hand</th>
-                    <th className="px-4 py-3">Minimum</th>
-                    <th className="px-5 py-3"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lowStockItems.slice(0, 5).map((item) => (
-                    <tr key={item.id} className="app-border-top">
-                      <td className="px-5 py-3 text-[12px] font-medium primary-text">
-                        {item.name}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[10px] muted-text">{item.sku}</td>
-                      <td className="px-4 py-3">
-                        <span className="font-semibold tabular-nums accent-text">
-                          {item.stock}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-[11px] tabular-nums muted-text">
-                        {item.reorderPoint}
-                      </td>
-                      <td className="px-5 py-3 text-right">
-                        <Link
-                          to={`/restocks?item=${item.id}`}
-                          className="text-[10px] font-semibold accent-text hover:underline"
-                        >
-                          Restock
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table
+              rows={lowStockItems.slice(0, 5)}
+              getRowKey={(item) => item.id}
+              minWidthClassName="min-w-135"
+              columns={[
+                {
+                  key: 'part',
+                  label: 'Part',
+                  headerClassName: 'px-5',
+                  cellClassName: 'px-5 text-[12px] font-medium primary-text',
+                  render: (item) => item.name,
+                },
+                {
+                  key: 'sku',
+                  label: 'SKU',
+                  render: (item) => item.sku,
+                  cellClassName: 'font-mono text-[10px] muted-text',
+                },
+                {
+                  key: 'on-hand',
+                  label: 'On hand',
+                  render: (item) => (
+                    <span className="font-semibold tabular-nums accent-text">{item.stock}</span>
+                  ),
+                },
+                {
+                  key: 'minimum',
+                  label: 'Minimum',
+                  render: (item) => item.reorderPoint,
+                  cellClassName: 'text-[11px] tabular-nums muted-text',
+                },
+                {
+                  key: 'action',
+                  label: '',
+                  headerClassName: 'px-5',
+                  cellClassName: 'px-5 text-right',
+                  render: (item) => (
+                    <Link
+                      to={`/restocks?item=${item.id}`}
+                      className="text-[10px] font-semibold accent-text hover:underline"
+                    >
+                      Restock
+                    </Link>
+                  ),
+                },
+              ]}
+            />
           )}
         </section>
 
