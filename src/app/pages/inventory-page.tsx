@@ -7,8 +7,8 @@ import { normalizeNumberInput } from '../../utils/normalizeNumberInput'
 import { hasRequiredText, normalizeName, normalizeSearchQuery } from '../../utils/inputGuards'
 
 const fieldClass =
-  'h-10 w-full border border-[#dfe3da] bg-white px-3 text-[12px] text-[#29362d] outline-none focus:border-[#788c68]'
-const labelClass = 'mb-1.5 block text-[10px] font-semibold text-[#656e63]'
+  'h-10 w-full app-border secondary-background px-3 text-[12px] primary-text outline-none focus:border-[var(--light-button)]'
+const labelClass = 'mb-1.5 block text-[10px] font-semibold secondary-text'
 
 type InventoryDraft = Omit<InventoryInput, 'stock' | 'reorderPoint' | 'unitCost' | 'salePrice'> & {
   stock: string
@@ -162,13 +162,13 @@ export function InventoryPage() {
     <main className="mx-auto max-w-360 px-4 py-7 sm:px-7 sm:py-9 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#75816f]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] secondary-text">
             Parts and quantities
           </p>
-          <h1 className="mt-1 text-[27px] font-semibold tracking-tight text-[#26342b] sm:text-[32px]">
+          <h1 className="mt-1 text-[27px] font-semibold tracking-tight primary-text sm:text-[32px]">
             Inventory
           </h1>
-          <p className="mt-1 text-[13px] text-[#737a70]">
+          <p className="mt-1 text-[13px] muted-text">
             {inventory.length} parts · {inventory.reduce((sum, item) => sum + item.stock, 0)} units
             on hand
           </p>
@@ -177,7 +177,7 @@ export function InventoryPage() {
           onClick={() => {
             setShowForm((visible) => !visible)
           }}
-          className="inline-flex h-10 items-center gap-2 bg-[#344a35] px-4 text-[12px] font-semibold text-white hover:bg-[#293c2b]"
+          className="inline-flex h-10 items-center gap-2 light-button px-4 text-[12px] font-semibold dark-text "
         >
           {showForm ? <X size={15} /> : <Plus size={15} />}
           {showForm ? 'Close form' : 'Add part'}
@@ -187,11 +187,11 @@ export function InventoryPage() {
       {showForm && (
         <form
           onSubmit={submitItem}
-          className="mt-5 border border-[#e2e5dc] bg-[#fbfcf8] p-4 sm:p-5"
+          className="mt-5 app-border secondary-background p-4 sm:p-5"
         >
           <div className="mb-4">
-            <h2 className="text-[14px] font-semibold text-[#29362d]">New part</h2>
-            <p className="mt-1 text-[11px] text-[#858b82]">
+            <h2 className="text-[14px] font-semibold primary-text">New part</h2>
+            <p className="mt-1 text-[11px] muted-text">
               Add the part, supplier and current stock details.
             </p>
           </div>
@@ -325,7 +325,7 @@ export function InventoryPage() {
           <div className="mt-4 flex justify-end">
             <button
               type="submit"
-              className="h-10 bg-[#344a35] px-5 text-[11px] font-semibold text-white hover:bg-[#293c2b]"
+              className="h-10 light-button px-5 text-[11px] font-semibold dark-text "
             >
               Save Item
             </button>
@@ -333,26 +333,26 @@ export function InventoryPage() {
         </form>
       )}
 
-      <section className="mt-6 border border-[#e2e5dc] bg-[#fbfcf8]">
-        <div className="flex flex-col gap-3 border-b border-[#e2e5dc] p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-          <label className="flex h-9 min-w-0 items-center gap-2 border border-[#e2e5dc] bg-white px-3 sm:w-80">
-            <Search size={15} className="shrink-0 text-[#858b82]" />
+      <section className="mt-6 app-border secondary-background">
+        <div className="flex flex-col gap-3 app-border-bottom p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          <label className="flex h-9 min-w-0 items-center gap-2 app-border secondary-background px-3 sm:w-80">
+            <Search size={15} className="shrink-0 muted-text" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search parts, SKU or supplier"
-              className="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:text-[#9a9f97]"
+              className="min-w-0 flex-1 bg-transparent text-[11px] outline-none placeholder:muted-text"
             />
           </label>
           <div className="flex items-center gap-3">
-            <label htmlFor="collection-filter" className="text-[10px] font-medium text-[#737a70]">
+            <label htmlFor="collection-filter" className="text-[10px] font-medium muted-text">
               Collection
             </label>
             <select
               id="collection-filter"
               value={collectionFilter}
               onChange={(event) => setCollectionFilter(event.target.value)}
-              className="h-9 border border-[#e2e5dc] bg-white px-2 text-[11px] text-[#445044]"
+              className="h-9 app-border secondary-background px-2 text-[11px] secondary-text"
             >
               <option value="all">All collections</option>
               {collections.map((collection) => (
@@ -365,7 +365,7 @@ export function InventoryPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-230 text-left">
-            <thead className="bg-[#f6f7f3] text-[9px] font-semibold uppercase tracking-widest text-[#838a80]">
+            <thead className="secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text">
               <tr>
                 <th className="px-4 py-3">Part</th>
                 <th className="px-3 py-3">SKU</th>
@@ -383,39 +383,39 @@ export function InventoryPage() {
                 const collection = collections.find((entry) => entry.id === item.collectionId)
                 const needsRestock = item.stock <= item.reorderPoint
                 return (
-                  <tr key={item.id} className="border-t border-[#eceee8] hover:bg-[#f8f9f5]">
+                  <tr key={item.id} className="app-border-top secondary-background-hover">
                     <td className="px-4 py-3">
-                      <p className="text-[12px] font-medium text-[#364137]">{item.name}</p>
-                      <p className="mt-1 text-[10px] text-[#858b82]">
+                      <p className="text-[12px] font-medium primary-text">{item.name}</p>
+                      <p className="mt-1 text-[10px] muted-text">
                         Updated {formatDate(item.lastRestocked)}
                       </p>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[10px] text-[#7e857b]">{item.sku}</td>
-                    <td className="px-3 py-3 text-[10px] text-[#737a70]">
+                    <td className="px-3 py-3 font-mono text-[10px] muted-text">{item.sku}</td>
+                    <td className="px-3 py-3 text-[10px] muted-text">
                       {collection?.name ?? 'Unassigned'}
                     </td>
                     <td className="px-3 py-3 text-right">
                       <span
-                        className={`text-[12px] font-semibold tabular-nums ${needsRestock ? 'text-[#a85c39]' : 'text-[#364137]'}`}
+                        className={`text-[12px] font-semibold tabular-nums ${needsRestock ? 'accent-text' : 'primary-text'}`}
                       >
                         {item.stock}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right text-[11px] tabular-nums text-[#737a70]">
+                    <td className="px-3 py-3 text-right text-[11px] tabular-nums muted-text">
                       {item.reorderPoint}
                     </td>
-                    <td className="px-3 py-3 text-right text-[11px] tabular-nums text-[#737a70]">
+                    <td className="px-3 py-3 text-right text-[11px] tabular-nums muted-text">
                       {formatAmount(item.unitCost)}
                     </td>
-                    <td className="px-3 py-3 text-right text-[11px] tabular-nums text-[#737a70]">
+                    <td className="px-3 py-3 text-right text-[11px] tabular-nums muted-text">
                       {formatAmount(item.salePrice)}
                     </td>
-                    <td className="px-4 py-3 text-[10px] text-[#737a70]">{item.supplier}</td>
+                    <td className="px-4 py-3 text-[10px] muted-text">{item.supplier}</td>
                     <td className="px-4 py-3 text-right">
                       <Link
                         aria-label={`Restock ${item.name}`}
                         to={`/restocks?item=${item.id}`}
-                        className="inline-flex h-8 items-center gap-1 text-[10px] font-semibold text-[#526b45] hover:underline"
+                        className="inline-flex h-8 items-center gap-1 text-[10px] font-semibold accent-text hover:underline"
                       >
                         <ArrowUpRight size={13} /> Restock
                       </Link>
@@ -425,7 +425,7 @@ export function InventoryPage() {
               })}
               {visibleItems.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-[12px] text-[#7a8177]">
+                  <td colSpan={9} className="px-4 py-12 text-center text-[12px] secondary-text">
                     No parts match these filters.
                   </td>
                 </tr>
@@ -433,7 +433,7 @@ export function InventoryPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-[#eceee8] px-4 py-3 text-[10px] text-[#858b82]">
+        <div className="flex items-center justify-between app-border-top px-4 py-3 text-[10px] muted-text">
           <span>
             Showing {visibleItems.length} of {inventory.length} parts
           </span>

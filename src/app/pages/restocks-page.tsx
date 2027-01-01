@@ -8,9 +8,9 @@ import { normalizeNumberInput } from '../../utils/normalizeNumberInput'
 import { normalizeSearchQuery } from '../../utils/inputGuards'
 
 const fieldClass =
-  'h-10 w-full border border-[#dfe3da] bg-white px-3 text-[12px] text-[#29362d] outline-none focus:border-[#788c68]'
+  'h-10 w-full app-border secondary-background px-3 text-[12px] primary-text outline-none focus:border-[var(--light-button)]'
 const labelClass =
-  'mb-1.5 block text-[10px] font-semibold text-[#656e63]'
+  'mb-1.5 block text-[10px] font-semibold secondary-text'
 
 type PendingRestockItem = {
   productId: string
@@ -173,7 +173,7 @@ export function RestocksPage() {
               ))}
             </select>
             {pendingItems.length > 0 && selectedSupplier && (
-              <span className="mt-1 block text-[10px] text-[#737a70]">
+              <span className="mt-1 block text-[10px] muted-text">
                 This restock is for {selectedSupplier.name}.
               </span>
             )}
@@ -186,7 +186,7 @@ export function RestocksPage() {
               <Search
                 size={15}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#858b82]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 muted-text"
               />
               <input
                 id="restock-product-search"
@@ -249,10 +249,10 @@ export function RestocksPage() {
               <ul
                 id="restock-product-options"
                 role="listbox"
-                className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto border border-[#dfe3da] bg-white py-1 shadow-lg"
+                className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto app-border secondary-background py-1 shadow-lg"
               >
                 {!selectedSupplierId ? (
-                  <li className="px-3 py-3 text-[11px] text-[#737a70]" role="option" aria-selected="false">
+                  <li className="px-3 py-3 text-[11px] muted-text" role="option" aria-selected="false">
                     Select a supplier to see its items.
                   </li>
                 ) : matchingItems.length > 0 ? (
@@ -266,17 +266,17 @@ export function RestocksPage() {
                         onMouseDown={(event) => event.preventDefault()}
                         onMouseEnter={() => setActiveProductIndex(index)}
                         onClick={() => selectProduct(item.id)}
-                        className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-[#f3f5ef] ${activeProductIndex === index ? 'bg-[#f3f5ef]' : ''}`}
+                        className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left secondary-background-hover ${activeProductIndex === index ? 'secondary-background' : ''}`}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[11px] font-medium text-[#364137]">
+                          <span className="block truncate text-[11px] font-medium primary-text">
                             {item.name}
                           </span>
-                          <span className="mt-0.5 block truncate font-mono text-[9px] text-[#858b82]">
+                          <span className="mt-0.5 block truncate font-mono text-[9px] muted-text">
                             {item.sku} · {collectionNames.get(item.collectionId) ?? 'Unassigned'}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[10px] tabular-nums text-[#737a70]">
+                        <span className="shrink-0 text-[10px] tabular-nums muted-text">
                           {item.stock} in stock
                         </span>
                       </button>
@@ -284,7 +284,7 @@ export function RestocksPage() {
                   ))
                 ) : (
                   <li
-                    className="px-3 py-3 text-[11px] text-[#737a70]"
+                    className="px-3 py-3 text-[11px] muted-text"
                     role="option"
                     aria-selected="false"
                   >
@@ -324,50 +324,50 @@ export function RestocksPage() {
             type="button"
             onClick={addPendingItem}
             disabled={!selectedSupplierId || !selectedItem || quantityValue < 1 || !unitPrice.trim() || unitPriceValue < 0 || hasSupplierMismatch}
-            className="flex h-9 w-full items-center justify-center gap-2 border border-[#dfe3da] text-[11px] font-semibold text-white bg-[#344a35] hover:bg-[#293c2b] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex h-9 w-full items-center justify-center gap-2 app-border text-[11px] font-semibold dark-text light-button  disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Plus size={14} /> Add item to restock
           </button>
           {pendingItems.length > 0 && (
-            <section className="border border-[#e2e5dc] bg-white">
-              <div className="flex items-center justify-between border-b border-[#eceee8] px-3 py-2">
+            <section className="app-border secondary-background">
+              <div className="flex items-center justify-between app-border-bottom px-3 py-2">
                 <div>
-                  <h3 className="text-[11px] font-semibold text-[#364137]">Items to record</h3>
-                  <p className="mt-0.5 text-[10px] text-[#737a70]">
+                  <h3 className="text-[11px] font-semibold primary-text">Items to record</h3>
+                  <p className="mt-0.5 text-[10px] muted-text">
                     Supplier: {pendingSupplier?.name}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] text-[#737a70]">{pendingItems.length} items</span>
+                  <span className="text-[10px] muted-text">{pendingItems.length} items</span>
                   <button
                     type="button"
                     onClick={() => {
                       setPendingItems([])
                       setNotice('')
                     }}
-                    className="inline-flex h-7 items-center gap-1.5 px-2 text-[10px] font-semibold text-[#a85c39] hover:bg-[#fbf0ea]"
+                    className="inline-flex h-7 items-center gap-1.5 px-2 text-[10px] font-semibold accent-text secondary-background-hover"
                   >
                     <Trash2 size={12} /> Clear items
                   </button>
                 </div>
               </div>
-              <ul className="divide-y divide-[#eceee8]">
+              <ul className="divide-y divide-[var(--secondary-bg)]">
                 {pendingItems.map((item, index) => (
                   <li key={`${item.productId}-${index}`} className="flex items-center gap-3 px-3 py-2">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium text-[#364137]">{item.productName}</p>
-                      <p className="mt-0.5 font-mono text-[9px] text-[#858b82]">
+                      <p className="truncate text-[11px] font-medium primary-text">{item.productName}</p>
+                      <p className="mt-0.5 font-mono text-[9px] muted-text">
                         {item.sku} · {item.quantity} × {formatAmount(item.unitPrice)}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[10px] font-semibold tabular-nums text-[#364137]">
+                    <span className="shrink-0 text-[10px] font-semibold tabular-nums primary-text">
                       {formatAmount(item.quantity * item.unitPrice)}
                     </span>
                     <button
                       type="button"
                       aria-label={`Remove ${item.productName}`}
                       onClick={() => setPendingItems((items) => items.filter((_, i) => i !== index))}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center text-[#858b82] hover:bg-[#f3f5ef] hover:text-[#a85c39]"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center muted-text secondary-background-hover accent-text-hover"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -388,26 +388,26 @@ export function RestocksPage() {
               />
             </label>
           </div>
-          <div className="flex items-end justify-between border-t border-[#eceee8] pt-3">
+          <div className="flex items-end justify-between app-border-top pt-3">
             <div>
-              <p className="text-[10px] text-[#737a70]">Purchase total</p>
-              <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#29362d]">
+              <p className="text-[10px] muted-text">Purchase total</p>
+              <p className="mt-1 text-[22px] font-semibold tabular-nums primary-text">
                 {formatAmount(totalPrice)}
               </p>
             </div>
-            <p className="pb-1 text-[10px] text-[#858b82]">{selectedItem?.supplier}</p>
+            <p className="pb-1 text-[10px] muted-text">{selectedItem?.supplier}</p>
           </div>
           <button
             disabled={pendingItems.length === 0}
             type="submit"
-            className="flex h-10 w-full items-center justify-center gap-2 bg-[#344a35] text-[11px] font-semibold text-white hover:bg-[#293c2b] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex h-10 w-full items-center justify-center gap-2 light-button text-[11px] font-semibold dark-text  disabled:cursor-not-allowed disabled:opacity-45"
           >
             <PackagePlus size={15} /> Record restock
           </button>
           {notice && (
             <p
               role="status"
-              className="border border-[#d5e2cb] bg-[#edf3e8] px-3 py-2 text-[11px] text-[#435b3d]"
+              className="border border-[var(--light-button)] secondary-background px-3 py-2 text-[11px] accent-text"
             >
               {notice}
             </p>
@@ -416,7 +416,7 @@ export function RestocksPage() {
       }
       historyTitle="Purchase history"
       historySummary={`${restocks.length} supplier receipts · total spend ${formatAmount(totalSpent)}`}
-      historyIcon={<ArrowDownLeft size={17} className="text-[#75816f]" />}
+      historyIcon={<ArrowDownLeft size={17} className="secondary-text" />}
       historyContent={
         <DataTable<RestockPurchase>
           rows={restocks}
@@ -428,7 +428,7 @@ export function RestocksPage() {
               key: 'date',
               label: 'Received',
               headerClassName: 'px-4',
-              cellClassName: 'whitespace-nowrap px-4 text-[10px] text-[#737a70]',
+              cellClassName: 'whitespace-nowrap px-4 text-[10px] muted-text',
               render: (entry: RestockPurchase) => formatDate(entry.date),
             },
             {
@@ -436,8 +436,8 @@ export function RestocksPage() {
               label: 'Part',
               render: (entry: RestockPurchase) => (
                 <>
-                  <p className="text-[11px] font-medium text-[#364137]">{entry.itemName}</p>
-                  <p className="mt-1 font-mono text-[9px] text-[#858b82]">{entry.sku}</p>
+                  <p className="text-[11px] font-medium primary-text">{entry.itemName}</p>
+                  <p className="mt-1 font-mono text-[9px] muted-text">{entry.sku}</p>
                 </>
               ),
             },
@@ -446,8 +446,8 @@ export function RestocksPage() {
               label: 'Supplier / invoice',
               render: (entry: RestockPurchase) => (
                 <>
-                  <p className="text-[10px] text-[#626b61]">{entry.supplier}</p>
-                  <p className="mt-1 text-[9px] text-[#92988e]">{entry.reference}</p>
+                  <p className="text-[10px] secondary-text">{entry.supplier}</p>
+                  <p className="mt-1 text-[9px] muted-text">{entry.reference}</p>
                 </>
               ),
             },

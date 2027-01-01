@@ -8,8 +8,8 @@ import { normalizeNumberInput } from '../../utils/normalizeNumberInput'
 import { normalizeSearchQuery } from '../../utils/inputGuards'
 
 const fieldClass =
-  'h-10 w-full border border-[#dfe3da] bg-white px-3 text-[12px] text-[#29362d] outline-none focus:border-[#788c68]'
-const labelClass = 'mb-1.5 block text-[10px] font-semibold text-[#656e63]'
+  'h-10 w-full app-border secondary-background px-3 text-[12px] primary-text outline-none focus:border-[var(--light-button)]'
+const labelClass = 'mb-1.5 block text-[10px] font-semibold secondary-text'
 
 type PendingSaleItem = {
   productId: string
@@ -148,7 +148,7 @@ export function SalesPage() {
               <Search
                 size={15}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#858b82]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 muted-text"
               />
               <input
                 id="sale-product-search"
@@ -208,7 +208,7 @@ export function SalesPage() {
               <ul
                 id="sale-product-options"
                 role="listbox"
-                className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto border border-[#dfe3da] bg-white py-1 shadow-lg"
+                className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto app-border secondary-background py-1 shadow-lg"
               >
                 {matchingItems.length > 0 ? (
                   matchingItems.map((item, index) => (
@@ -221,17 +221,17 @@ export function SalesPage() {
                         onMouseDown={(event) => event.preventDefault()}
                         onMouseEnter={() => setActiveProductIndex(index)}
                         onClick={() => selectProduct(item.id)}
-                        className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-[#f3f5ef] ${activeProductIndex === index ? 'bg-[#f3f5ef]' : ''}`}
+                        className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left secondary-background-hover ${activeProductIndex === index ? 'secondary-background' : ''}`}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[11px] font-medium text-[#364137]">
+                          <span className="block truncate text-[11px] font-medium primary-text">
                             {item.name}
                           </span>
-                          <span className="mt-0.5 block truncate font-mono text-[9px] text-[#858b82]">
+                          <span className="mt-0.5 block truncate font-mono text-[9px] muted-text">
                             {item.sku} · {collectionNames.get(item.collectionId) ?? 'Unassigned'}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[10px] tabular-nums text-[#737a70]">
+                        <span className="shrink-0 text-[10px] tabular-nums muted-text">
                           {item.stock} in stock
                         </span>
                       </button>
@@ -239,7 +239,7 @@ export function SalesPage() {
                   ))
                 ) : (
                   <li
-                    className="px-3 py-3 text-[11px] text-[#737a70]"
+                    className="px-3 py-3 text-[11px] muted-text"
                     role="option"
                     aria-selected="false"
                   >
@@ -287,16 +287,16 @@ export function SalesPage() {
               !unitPrice.trim() ||
               unitPriceValue < 0
             }
-            className="flex h-9 w-full items-center justify-center gap-2 border border-[#dfe3da] text-[11px] font-semibold text-white bg-[#344a35] hover:bg-[#293c2b] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex h-9 w-full items-center justify-center gap-2 app-border text-[11px] font-semibold dark-text light-button  disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Plus size={14} /> Add item to sale
           </button>
           {pendingItems.length > 0 && (
-            <section className="border border-[#e2e5dc] bg-white">
-              <div className="flex items-center justify-between border-b border-[#eceee8] px-3 py-2">
+            <section className="app-border secondary-background">
+              <div className="flex items-center justify-between app-border-bottom px-3 py-2">
                 <div>
-                  <h3 className="text-[11px] font-semibold text-[#364137]">Items to record</h3>
-                  <p className="mt-0.5 text-[10px] text-[#737a70]">{pendingItems.length} items</p>
+                  <h3 className="text-[11px] font-semibold primary-text">Items to record</h3>
+                  <p className="mt-0.5 text-[10px] muted-text">{pendingItems.length} items</p>
                 </div>
                 <button
                   type="button"
@@ -304,26 +304,26 @@ export function SalesPage() {
                     setPendingItems([])
                     setNotice('')
                   }}
-                  className="inline-flex h-7 items-center gap-1.5 px-2 text-[10px] font-semibold text-[#a85c39] hover:bg-[#fbf0ea]"
+                  className="inline-flex h-7 items-center gap-1.5 px-2 text-[10px] font-semibold accent-text secondary-background-hover"
                 >
                   <Trash2 size={12} /> Clear items
                 </button>
               </div>
-              <ul className="divide-y divide-[#eceee8]">
+              <ul className="divide-y divide-[var(--secondary-bg)]">
                 {pendingItems.map((item, index) => (
                   <li
                     key={`${item.productId}-${index}`}
                     className="flex items-center gap-3 px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium text-[#364137]">
+                      <p className="truncate text-[11px] font-medium primary-text">
                         {item.productName}
                       </p>
-                      <p className="mt-0.5 font-mono text-[9px] text-[#858b82]">
+                      <p className="mt-0.5 font-mono text-[9px] muted-text">
                         {item.sku} · {item.quantity} × {formatAmount(item.unitPrice)}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[10px] font-semibold tabular-nums text-[#364137]">
+                    <span className="shrink-0 text-[10px] font-semibold tabular-nums primary-text">
                       {formatAmount(item.quantity * item.unitPrice)}
                     </span>
                     <button
@@ -334,7 +334,7 @@ export function SalesPage() {
                           items.filter((_, itemIndex) => itemIndex !== index),
                         )
                       }
-                      className="flex h-7 w-7 shrink-0 items-center justify-center text-[#858b82] hover:bg-[#f3f5ef] hover:text-[#a85c39]"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center muted-text secondary-background-hover accent-text-hover"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -355,14 +355,14 @@ export function SalesPage() {
               />
             </label>
           </div>
-          <div className="flex items-end justify-between border-t border-[#eceee8] pt-3">
+          <div className="flex items-end justify-between app-border-top pt-3">
             <div>
-              <p className="text-[10px] text-[#737a70]">Sale total</p>
-              <p className="mt-1 text-[22px] font-semibold tabular-nums text-[#29362d]">
+              <p className="text-[10px] muted-text">Sale total</p>
+              <p className="mt-1 text-[22px] font-semibold tabular-nums primary-text">
                 {formatAmount(totalPrice)}
               </p>
             </div>
-            <p className="pb-1 text-[10px] text-[#858b82]">
+            <p className="pb-1 text-[10px] muted-text">
               {pendingItems.length} pending item{pendingItems.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -371,14 +371,14 @@ export function SalesPage() {
               pendingItems.length === 0
             }
             type="submit"
-            className="flex h-10 w-full items-center justify-center gap-2 bg-[#344a35] text-[11px] font-semibold text-white hover:bg-[#293c2b] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex h-10 w-full items-center justify-center gap-2 light-button text-[11px] font-semibold dark-text  disabled:cursor-not-allowed disabled:opacity-45"
           >
             <ArrowUpRight size={15} /> Record sale
           </button>
           {notice && (
             <p
               role="status"
-              className="border border-[#d5e2cb] bg-[#edf3e8] px-3 py-2 text-[11px] text-[#435b3d]"
+              className="border border-[var(--light-button)] secondary-background px-3 py-2 text-[11px] accent-text"
             >
               {notice}
             </p>
@@ -387,7 +387,7 @@ export function SalesPage() {
       }
       historyTitle="Sales history"
       historySummary={`${sales.length} transactions · total sales ${formatAmount(salesTotal)}`}
-      historyIcon={<ReceiptText size={17} className="text-[#75816f]" />}
+      historyIcon={<ReceiptText size={17} className="secondary-text" />}
       historyContent={
         <DataTable<SaleRecord>
           rows={sales}
@@ -399,7 +399,7 @@ export function SalesPage() {
               key: 'date',
               label: 'Date',
               headerClassName: 'px-4',
-              cellClassName: 'whitespace-nowrap px-4 text-[10px] text-[#737a70]',
+              cellClassName: 'whitespace-nowrap px-4 text-[10px] muted-text',
               render: (sale: SaleRecord) => formatDate(sale.date),
             },
             {
@@ -407,15 +407,15 @@ export function SalesPage() {
               label: 'Part',
               render: (sale: SaleRecord) => (
                 <>
-                  <p className="text-[11px] font-medium text-[#364137]">{sale.itemName}</p>
-                  <p className="mt-1 font-mono text-[9px] text-[#858b82]">{sale.sku}</p>
+                  <p className="text-[11px] font-medium primary-text">{sale.itemName}</p>
+                  <p className="mt-1 font-mono text-[9px] muted-text">{sale.sku}</p>
                 </>
               ),
             },
             {
               key: 'receipt',
               label: 'Receipt',
-              cellClassName: 'text-[10px] text-[#737a70]',
+              cellClassName: 'text-[10px] muted-text',
               render: (sale: SaleRecord) => sale.reference,
             },
             {

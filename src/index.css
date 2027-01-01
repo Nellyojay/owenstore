@@ -7,9 +7,20 @@
 }
 
 :root {
+  --primary-bg: #101513;
+  --secondary-bg: #1a211e;
+  --border-color: #5f770b3a;
+  --primary-text: #f2f6f1;
+  --secondary-text: #d4ded7;
+  --muted-text: #96a89e;
+  --lighter-muted-text: #96a89ea4;
+  --dark-button: #193128;
+  --light-button: #dafd5a;
+  --dark-button-hover: #0f1e1a;
+  --light-button-hover: #dafd5ad8;
   font-family: var(--font-sans);
-  color: #193128;
-  background: #f8f8f3;
+  color: var(--primary-text);
+  background: var(--primary-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -24,6 +35,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background: var(--primary-bg);
+  color: var(--primary-text);
 }
 
 button,
@@ -37,6 +50,111 @@ button {
 }
 
 ::selection {
-  color: #193128;
-  background: #d4f268;
+  color: var(--dark-button);
+  background: var(--light-button);
+}
+
+.app-page {
+  min-height: 100vh;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+
+.primary-text {
+  color: var(--primary-text);
+}
+
+.secondary-text {
+  color: var(--secondary-text);
+}
+
+.muted-text {
+  color: var(--muted-text);
+}
+
+.accent-text {
+  color: var(--light-button);
+}
+
+.dark-text {
+  color: var(--dark-button);
+}
+
+.primary-background {
+  background: var(--primary-bg);
+}
+
+.secondary-background {
+  background: var(--secondary-bg);
+}
+
+.app-border {
+  border: 1px solid var(--border-color);
+}
+
+.app-border-top {
+  border-top: 1px solid var(--border-color);
+}
+
+.app-border-bottom {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.app-border-left {
+  border-left: 1px solid var(--border-color);
+}
+
+.app-border-right {
+  border-right: 1px solid var(--border-color);
+}
+
+.secondary-background-hover:hover {
+  background: var(--secondary-bg);
+}
+
+.nav-link:hover {
+  background: var(--primary-bg);
+  color: var(--light-button);
+}
+
+.nav-link-active {
+  background: var(--secondary-bg);
+  color: var(--light-button);
+  box-shadow: inset 3px 0 0 var(--light-button);
+}
+
+.primary-text-hover:hover {
+  color: var(--primary-text);
+}
+
+.accent-text-hover:hover {
+  color: var(--light-button);
+}
+
+.dark-button {
+  background: var(--dark-button);
+  color: var(--light-button);
+}
+
+.dark-button:hover {
+  background: var(--dark-button-hover);
+}
+
+.light-button {
+  background: var(--light-button);
+  color: var(--dark-button);
+}
+
+.light-button:hover {
+  background: var(--light-button-hover);
+}
+
+.app-surface {
+  background: var(--secondary-bg);
+  border: 1px solid var(--border-color);
+}
+
+.app-heading {
+  color: var(--primary-text);
+  font-weight: 600;
 }

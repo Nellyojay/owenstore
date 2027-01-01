@@ -199,7 +199,7 @@ export function App() {
 
   if (isAuthLoading || (!isProtectedPage && isStoreDataLoading)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f4ef] text-[13px] text-[#737a70]">
+      <div className="flex min-h-screen items-center justify-center primary-background text-[13px] muted-text">
         Loading...
       </div>
     )
@@ -215,7 +215,7 @@ export function App() {
 
   if (isProtectedPage && storeDataError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f4ef] px-4 text-[13px] text-[#975334]">
+      <div className="flex min-h-screen items-center justify-center primary-background px-4 text-[13px] accent-text">
         Unable to load store data: {storeDataError}
       </div>
     )
@@ -320,12 +320,12 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f3f4ef] text-[#252e28]">
+    <div className="app-page">
       {isProtectedPage && <Header />}
       {persistenceNotice && (
         <p
           role="status"
-          className="fixed bottom-4 right-4 z-40 max-w-md border border-[#d5e2cb] bg-[#edf3e8] px-4 py-3 text-[11px] text-[#435b3d]"
+          className="fixed bottom-4 right-4 z-40 max-w-md border border-[var(--light-button)] secondary-background px-4 py-3 text-[11px] accent-text"
         >
           {persistenceNotice}
         </p>

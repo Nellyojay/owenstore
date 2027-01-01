@@ -130,19 +130,19 @@ export function LandingPage() {
     <main className="mx-auto max-w-360 px-4 py-4 sm:px-7 sm:py-4 lg:px-10">
       <section className="flex min-h-full flex-col justify-center sm:min-h-[calc(100svh-8rem)] lg:min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-[20px] font-bold uppercase tracking-[0.16em] text-[#75816f]">
+          <p className="text-[20px] font-bold uppercase tracking-[0.16em] secondary-text">
             Welcome to owenstore
           </p>
-          <p className="text-[12px] font-medium text-[#737a70]">{todayLabel}</p>
+          <p className="text-[12px] font-medium muted-text">{todayLabel}</p>
         </div>
 
         <section
           aria-label="Shop summary"
-          className="mt-5 border border-[#e2e5dc] bg-[#fbfcf8]"
+          className="mt-5 secondary-background"
         >
-          <div className="flex items-center justify-between border-b border-[#e2e5dc] px-4 py-3 sm:px-5">
-            <h2 className="text-[12px] font-semibold text-[#29362d]">Current month</h2>
-            <span className="text-[10px] text-[#858b82]">{currentMonthLabel}</span>
+          <div className="flex items-center justify-between app-border-bottom px-4 py-3 sm:px-5">
+            <h2 className="text-[12px] font-semibold primary-text">Current month</h2>
+            <span className="text-[10px] muted-text">{currentMonthLabel}</span>
           </div>
           <div
             className="grid grid-cols-2 xl:grid-cols-4"
@@ -150,21 +150,21 @@ export function LandingPage() {
             {metrics.map(({ label, value, note, icon: Icon, alert }) => (
               <div
                 key={label}
-                className="flex min-h-24 items-start justify-between border-b border-[#e2e5dc] p-3 odd:border-r last:border-b-0 sm:min-h-29 sm:p-5 xl:border-b-0 xl:border-r xl:last:border-r-0"
+                className="flex min-h-24 items-start justify-between app-border-bottom p-3 sm:p-4"
               >
                 <div>
-                  <p className="text-[11px] font-medium text-[#737a70]">{label}</p>
+                  <p className="text-[11px] font-medium muted-text">{label}</p>
                   <p
-                    className={`mt-2 text-[16px] font-semibold tabular-nums tracking-[-0.03em] ${alert ? 'text-[#c51d14]' : 'text-[#26342b]'}`}
+                    className={`mt-2 text-[16px] font-semibold tabular-nums tracking-[-0.03em] ${alert ? 'accent-text' : 'primary-text'}`}
                   >
                     {value}
                   </p>
-                  <p className="mt-1 text-[10px] text-[#8a9087]">{note}</p>
+                  <p className="mt-1 text-[10px] muted-text">{note}</p>
                 </div>
                 <Icon
                   size={17}
                   strokeWidth={1.7}
-                  className={alert ? 'text-[#a85c39]' : 'text-[#75816f]'}
+                  className={alert ? 'accent-text' : 'secondary-text'}
                 />
               </div>
             ))}
@@ -174,26 +174,26 @@ export function LandingPage() {
 
         <section
           aria-label={`Previous month summary for ${previousMonthLabel}`}
-          className="mt-5 border border-[#e2e5dc] bg-[#fbfcf8]"
+          className="mt-5 secondary-background"
         >
-          <div className="flex items-center justify-between border-b border-[#e2e5dc] px-4 py-3 sm:px-5">
-            <h2 className="text-[12px] font-semibold text-[#29362d]">Previous month</h2>
-            <span className="text-[10px] text-[#858b82]">{previousMonthLabel}</span>
+          <div className="flex items-center justify-between app-border-bottom px-4 py-3 sm:px-5">
+            <h2 className="text-[12px] font-semibold primary-text">Previous month</h2>
+            <span className="text-[10px] muted-text">{previousMonthLabel}</span>
           </div>
           <div className="grid grid-cols-2 xl:grid-cols-4">
-            {previousMonthMetrics.map(({ label, value, note, icon: Icon }, index) => (
+            {previousMonthMetrics.map(({ label, value, note, icon: Icon }) => (
               <div
                 key={label}
-                className={`flex min-h-23 items-start justify-between border-b border-[#e2e5dc] p-3 sm:p-4 ${index % 2 === 0 ? 'border-r' : ''} ${index >= 2 ? 'xl:border-b-0' : ''} ${index < 3 ? 'xl:border-r' : 'xl:border-r-0'}`}
+                className={`flex min-h-23 items-start justify-between app-border-bottom p-3 sm:p-4`}
               >
                 <div>
-                  <p className="text-[10px] font-medium text-[#737a70]">{label}</p>
-                  <p className="mt-2 text-[16px] font-semibold tabular-nums text-[#26342b]">
+                  <p className="text-[10px] font-medium muted-text">{label}</p>
+                  <p className="mt-2 text-[16px] font-semibold tabular-nums primary-text">
                     {value}
                   </p>
-                  <p className="mt-1 text-[9px] text-[#8a9087]">{note}</p>
+                  <p className="mt-1 text-[9px] muted-text">{note}</p>
                 </div>
-                <Icon size={15} strokeWidth={1.7} className="text-[#75816f]" />
+                <Icon size={15} strokeWidth={1.7} className="secondary-text" />
               </div>
             ))}
           </div>
@@ -202,13 +202,13 @@ export function LandingPage() {
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Link
             to="/sales"
-            className="inline-flex h-10 items-center gap-2 bg-[#344a35] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#293c2b]"
+            className="inline-flex h-10 items-center gap-2 px-4 text-[12px] border font-semibold transition-colors light-button"
           >
             <Plus size={15} /> Make sale
           </Link>
           <Link
             to="/restocks"
-            className="inline-flex h-10 items-center gap-2 border border-[#d6dbd0] bg-[#fbfcf8] px-4 text-[12px] font-semibold text-[#39463a] transition-colors hover:bg-[#eef1e9]"
+            className="inline-flex h-10 items-center gap-2 border dark-button px-4 text-[12px] font-semibold transition-colors"
           >
             <PackagePlus size={15} /> Restock
           </Link>
@@ -216,30 +216,30 @@ export function LandingPage() {
       </section>
 
       <div className="mt-7 grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <section className="min-w-0 border border-[#e2e5dc] bg-[#fbfcf8]">
-          <div className="flex items-center justify-between border-b border-[#e2e5dc] px-4 py-4 sm:px-5">
+        <section className="min-w-0 app-border secondary-background">
+          <div className="flex items-center justify-between app-border-bottom px-4 py-4 sm:px-5">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#29362d]">Needs attention</h2>
-              <p className="mt-1 text-[11px] text-[#858b82]">
+              <h2 className="text-[14px] font-semibold primary-text">Needs attention</h2>
+              <p className="mt-1 text-[11px] muted-text">
                 Parts at or below their reorder point
               </p>
             </div>
             <Link
               to="/inventory"
               aria-label="View all inventory"
-              className="flex h-8 w-8 items-center justify-center text-[#626e5e] hover:bg-[#edf0e8]"
+              className="flex h-8 w-8 items-center justify-center accent-text secondary-background-hover"
             >
               <ArrowRight size={16} />
             </Link>
           </div>
           {lowStockItems.length === 0 ? (
-            <p className="px-5 py-8 text-[12px] text-[#737a70]">
+            <p className="px-5 py-8 text-[12px] muted-text">
               Every part is above its reorder point.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-135 text-left">
-                <thead className="bg-[#f6f7f3] text-[9px] font-semibold uppercase tracking-widest text-[#838a80]">
+                <thead className="secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text">
                   <tr>
                     <th className="px-5 py-3">Part</th>
                     <th className="px-4 py-3">SKU</th>
@@ -250,23 +250,23 @@ export function LandingPage() {
                 </thead>
                 <tbody>
                   {lowStockItems.slice(0, 5).map((item) => (
-                    <tr key={item.id} className="border-t border-[#eceee8]">
-                      <td className="px-5 py-3 text-[12px] font-medium text-[#364137]">
+                    <tr key={item.id} className="app-border-top">
+                      <td className="px-5 py-3 text-[12px] font-medium primary-text">
                         {item.name}
                       </td>
-                      <td className="px-4 py-3 font-mono text-[10px] text-[#7e857b]">{item.sku}</td>
+                      <td className="px-4 py-3 font-mono text-[10px] muted-text">{item.sku}</td>
                       <td className="px-4 py-3">
-                        <span className="font-semibold tabular-nums text-[#c51d14]">
+                        <span className="font-semibold tabular-nums accent-text">
                           {item.stock}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[11px] tabular-nums text-[#737a70]">
+                      <td className="px-4 py-3 text-[11px] tabular-nums muted-text">
                         {item.reorderPoint}
                       </td>
                       <td className="px-5 py-3 text-right">
                         <Link
                           to={`/restocks?item=${item.id}`}
-                          className="text-[10px] font-semibold text-[#526b45] hover:underline"
+                          className="text-[10px] font-semibold accent-text hover:underline"
                         >
                           Restock
                         </Link>
@@ -279,52 +279,52 @@ export function LandingPage() {
           )}
         </section>
 
-        <section className="min-w-0 border border-[#e2e5dc] bg-[#fbfcf8]">
-          <div className="flex items-center justify-between border-b border-[#e2e5dc] px-4 py-4 sm:px-5">
+        <section className="min-w-0 app-border secondary-background">
+          <div className="flex items-center justify-between app-border-bottom px-4 py-4 sm:px-5">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#29362d]">Recent activity</h2>
-              <p className="mt-1 text-[11px] text-[#858b82]">Latest sales and supplier receipts</p>
+              <h2 className="text-[14px] font-semibold primary-text">Recent activity</h2>
+              <p className="mt-1 text-[11px] muted-text">Latest sales and supplier receipts</p>
             </div>
-            <ReceiptText size={17} className="text-[#75816f]" />
+            <ReceiptText size={17} className="secondary-text" />
           </div>
-          <div className="divide-y divide-[#eceee8]">
+          <div className="max-h-72 overflow-y-auto">
             {recentActivity.map((entry) => (
               <div
                 key={`${entry.kind}-${entry.id}`}
                 className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
               >
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center ${entry.kind === 'sale' ? 'bg-[#f5ece5] text-[#a45b3a]' : 'bg-[#e8eddf] text-[#526b45]'}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center ${entry.kind === 'sale' ? 'secondary-background accent-text' : 'secondary-background accent-text'}`}
                 >
                   {entry.kind === 'sale' ? <ArrowUpRight size={15} /> : <ArrowDownLeft size={15} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-medium text-[#3a443b]">
+                  <p className="truncate text-[11px] font-medium secondary-text">
                     {entry.kind === 'sale' ? 'Sale' : 'Restock'} · {entry.itemName}
                   </p>
-                  <p className="mt-1 text-[10px] text-[#858b82]">
+                  <p className="mt-1 text-[10px] muted-text">
                     {entry.quantity} units · {formatDate(entry.date)} · {entry.reference}
                   </p>
                 </div>
-                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#3b453d]">
+                <span className="shrink-0 text-[11px] font-semibold tabular-nums secondary-text">
                   {formatAmount(entry.totalPrice)}
                 </span>
               </div>
             ))}
             {recentActivity.length === 0 && (
-              <p className="px-5 py-8 text-[12px] text-[#737a70]">No activity recorded yet.</p>
+              <p className="px-5 py-8 text-[12px] muted-text">No activity recorded yet.</p>
             )}
           </div>
-          <div className="flex border-t border-[#eceee8]">
+          <div className="flex app-border-top">
             <Link
               to="/sales"
-              className="flex flex-1 items-center justify-between px-5 py-3 text-[10px] font-semibold text-[#526b45] hover:bg-[#f5f6f1]"
+              className="flex flex-1 items-center justify-between px-5 py-3 text-[10px] font-semibold accent-text secondary-background-hover"
             >
               Sales history <ArrowRight size={14} />
             </Link>
             <Link
               to="/restocks"
-              className="flex flex-1 items-center justify-between border-l border-[#eceee8] px-5 py-3 text-[10px] font-semibold text-[#526b45] hover:bg-[#f5f6f1]"
+              className="flex flex-1 items-center justify-between app-border-left px-5 py-3 text-[10px] font-semibold accent-text secondary-background-hover"
             >
               Restock history <ArrowRight size={14} />
             </Link>
