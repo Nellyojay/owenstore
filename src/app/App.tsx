@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { Header } from './components/header'
 import { FeedbackModal } from './components/feedback-modal'
+import { useAuthentication } from './providers/authentication-provider'
+import { useStoreData } from './providers/store-data-provider'
 import {
   loadStoreFromLocalStorage,
   persistStore,
@@ -38,7 +40,6 @@ import type {
   SupplierInput,
 } from './types'
 import { formatCollectionAbbreviation } from '../utils/formatCollectionAbbreviation'
-import { readStoredSession } from '../utils/createSession'
 
 function toInventoryItem(product: Product): InventoryItem {
   return {
@@ -91,7 +92,9 @@ function toSaleRecords(sales: Sale[]): SaleRecord[] {
 
 export function App() {
   const location = useLocation()
-  const isLoginPage = location.pathname === '/'
+  const isProtectedPage = location.pathname !== '/' && location.pathname !== '/sign-up'
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuthentication()
+  const { storeId, isStoreDataLoading, storeDataError } = useStoreData()
   const [, setStoreVersion] = useState(0)
   const [persistenceNotice, setPersistenceNotice] = useState('')
   const [feedback, setFeedback] = useState<AppFeedback | null>(null)
@@ -115,27 +118,14 @@ export function App() {
     }
   }
 
-  function refreshStore() {
+  async function refreshStore() {
     setStoreVersion((version) => version + 1)
-    let storeId: string | undefined
-    let sessionError: string | undefined
-    try {
-      storeId = readStoredSession()?.storeId
-    } catch (error) {
-      sessionError = error instanceof Error ? error.message : 'Unable to read the current session.'
-    }
 
     try {
-      void persistStore(storeId)
+      void persistStore(storeId ?? undefined)
         .then((status) => {
           setStoreVersion((version) => version + 1)
-          if (sessionError) {
-            setPersistenceNotice(`Saved locally, but session data could not be read: ${sessionError}`)
-            setFeedback({
-              type: 'failure',
-              message: `The changes were saved locally, but session data could not be read: ${sessionError}`,
-            })
-          } else if (!storeId && hasPendingStoreSync()) {
+          if (!storeId && hasPendingStoreSync()) {
             setPersistenceNotice('Saved locally. Sign in to sync your changes.')
           } else {
             showSyncStatus(status)
@@ -168,19 +158,21 @@ export function App() {
   }, [location.pathname])
 
   useEffect(() => {
-    if (isLoginPage) return
+    if (
+      !isProtectedPage ||
+      isAuthLoading ||
+      isStoreDataLoading ||
+      !isAuthenticated ||
+      !storeId
+    ) return
     let isCurrent = true
+    const activeStoreId = storeId
 
     async function loadStore() {
       try {
         loadStoreFromLocalStorage()
         if (isCurrent) setStoreVersion((version) => version + 1)
-        const session = readStoredSession()
-        if (!session) {
-          if (isCurrent && hasPendingStoreSync()) showSyncStatus('pending')
-          return
-        }
-        const status = await refetchStore(session.storeId, location.pathname === '/overview')
+        const status = await refetchStore(activeStoreId, location.pathname === '/overview')
         if (isCurrent) {
           setStoreVersion((version) => version + 1)
           showSyncStatus(status)
@@ -211,7 +203,38 @@ export function App() {
       window.removeEventListener('online', loadWhenOnline)
       window.removeEventListener('offline', showOfflineStatus)
     }
-  }, [isLoginPage, location.pathname])
+  }, [
+    isAuthenticated,
+    isAuthLoading,
+    isProtectedPage,
+    isStoreDataLoading,
+    location.pathname,
+    storeId,
+  ])
+
+  if (isAuthLoading || (!isProtectedPage && isStoreDataLoading)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f3f4ef] text-[13px] text-[#737a70]">
+        Loading...
+      </div>
+    )
+  }
+
+  if (isProtectedPage && !isAuthenticated) {
+    return <Navigate to="/" replace />
+  }
+
+  if (!isProtectedPage && isAuthenticated) {
+    return <Navigate to="/overview" replace />
+  }
+
+  if (isProtectedPage && storeDataError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f3f4ef] px-4 text-[13px] text-[#975334]">
+        Unable to load store data: {storeDataError}
+      </div>
+    )
+  }
 
   function addItem(item: InventoryInput) {
     const supplier = store.suppliers.find((entry) => entry.id === item.supplierId)
@@ -313,7 +336,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f3f4ef] text-[#252e28]">
-      {!isLoginPage && <Header />}
+      {isProtectedPage && <Header />}
       {persistenceNotice && (
         <p
           role="status"
@@ -322,7 +345,7 @@ export function App() {
           {persistenceNotice}
         </p>
       )}
-      <div className={isLoginPage ? 'min-h-screen' : 'min-h-screen lg:pl-60'}>
+      <div className={isProtectedPage ? 'min-h-screen lg:pl-60' : 'min-h-screen'}>
         <Outlet context={outletContext} />
       </div>
       <FeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />

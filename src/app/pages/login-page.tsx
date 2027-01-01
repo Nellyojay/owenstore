@@ -1,67 +1,37 @@
 import { useState, type FormEvent } from 'react'
 import { Wrench } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
-import { createSession, SESSION_STORAGE_KEY } from '../../utils/createSession'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuthentication } from '../providers/authentication-provider'
 
 export function LoginPage() {
   const [notice, setNotice] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
+  const { signIn } = useAuthentication()
 
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!password) {
-      setNotice('Please enter your password.')
+    if (!email || !password) {
+      setNotice('Please enter your email and password.')
       return
     }
 
     setNotice('')
     setIsSubmitting(true)
     try {
-      const { data, error } = await supabase
-        .from('a_owenstore')
-        .select('id, password')
-        .eq('password', password)
-        .maybeSingle()
+      const { error } = await signIn(email, password)
 
       if (error) {
-        setNotice(`Unable to verify password: ${error.message}`)
+        setNotice(error.message)
         return
-      }
-      if (!data) {
-        setNotice('Incorrect password.')
-        return
-      }
-      if (typeof data.id !== 'string') {
-        setNotice('The Supabase store row is missing its id.')
-        return
-      }
-
-      const session = createSession(data.id)
-
-      const { error: sessionError } = await supabase
-        .from('a_owenstore')
-        .update({
-          logged_in: true,
-          logged_out: false,
-          session: session.id,
-          last_logged_in: session.createdAt,
-        })
-        .eq('id', data.id)
-
-      if (sessionError) {
-        setNotice(`Unable to start session: ${sessionError.message}`)
-        return
-      } else {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
       }
 
       navigate('/overview')
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : 'Unable to verify password. Please try again.',
+        error instanceof Error ? error.message : 'Unable to sign in. Please try again.',
       )
     } finally {
       setIsSubmitting(false)
@@ -84,10 +54,26 @@ export function LoginPage() {
           Your stockroom, sales, and parts—organized in one place.
         </p>
         <p className="mt-1 text-[13px] leading-6 text-[#737a70]">
-          Enter your password to continue.
+          Enter your account details to continue.
         </p>
 
         <form onSubmit={submitLogin} className="mt-7">
+          <label htmlFor="login-email" className="mb-1.5 block text-[10px] font-semibold text-[#656e63]">
+            Email
+          </label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setNotice('')
+            }}
+            className="h-11 w-full border border-[#dfe3da] bg-white px-3 text-[13px] text-[#29362d] outline-none focus:border-[#788c68]"
+          />
           <label htmlFor="login-password" className="mb-1.5 block text-[10px] font-semibold text-[#656e63]">
             Password
           </label>
@@ -102,7 +88,7 @@ export function LoginPage() {
               setPassword(event.target.value)
               setNotice('')
             }}
-            className="h-11 w-full border border-[#dfe3da] bg-white px-3 text-[13px] text-[#29362d] outline-none focus:border-[#788c68]"
+            className="mt-1 h-11 w-full border border-[#dfe3da] bg-white px-3 text-[13px] text-[#29362d] outline-none focus:border-[#788c68]"
           />
           <button
             type="submit"
@@ -117,6 +103,12 @@ export function LoginPage() {
             </p>
           )}
         </form>
+        <p className="mt-5 text-[11px] text-[#737a70]">
+          Need an account?{' '}
+          <Link to="/sign-up" className="font-semibold text-[#344a35]">
+            Create one
+          </Link>
+        </p>
       </section>
     </main>
   )

@@ -13,9 +13,8 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
-import { SESSION_STORAGE_KEY } from '../../utils/createSession'
 import { DATA_STORE } from '../../data/store'
+import { useAuthentication } from '../providers/authentication-provider'
 
 const navigation = [
   { to: '/overview', label: 'Overview', icon: Gauge, end: true },
@@ -49,39 +48,16 @@ export function Header() {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const navigate = useNavigate()
+  const { signOut } = useAuthentication()
 
   async function logout() {
     setLogoutError('')
     setIsLoggingOut(true)
 
     try {
-      const storedSession = localStorage.getItem(SESSION_STORAGE_KEY)
-      let sessionId: string | null = null
-      if (storedSession) {
-        try {
-          const session: unknown = JSON.parse(storedSession)
-          if (
-            typeof session === 'object' &&
-            session !== null &&
-            'id' in session &&
-            typeof session.id === 'string'
-          ) {
-            sessionId = session.id
-          }
-        } catch {
-          sessionId = null
-        }
-      }
+      const { error } = await signOut()
+      if (error) throw new Error(error.message)
 
-      if (sessionId) {
-        const { error } = await supabase
-          .from('a_owenstore')
-          .update({ logged_in: false, logged_out: true, session: null })
-          .eq('session', sessionId)
-        if (error) throw new Error(error.message)
-      }
-
-      localStorage.removeItem(SESSION_STORAGE_KEY)
       localStorage.removeItem(DATA_STORE)
       navigate('/')
     } catch (error) {

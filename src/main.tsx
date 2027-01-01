@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router-dom'
 import './index.css'
 import { router } from './app/routes'
+import { AuthenticationProvider } from './app/providers/authentication-provider'
+import { StoreDataProvider } from './app/providers/store-data-provider'
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
@@ -12,6 +14,10 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthenticationProvider>
+      <StoreDataProvider>
+        <RouterProvider router={router} />
+      </StoreDataProvider>
+    </AuthenticationProvider>
   </StrictMode>,
 )

@@ -55,7 +55,7 @@ function readLocalStore(): Store | null {
 
 async function readBackendStore(storeId: string): Promise<Store | null> {
   const { data, error } = await supabase
-    .from('a_owenstore')
+    .from('stores')
     .select('data')
     .eq('id', storeId)
     .maybeSingle()
@@ -78,7 +78,7 @@ function markStorePending(data: Store) {
 
 export async function storeToBackend(storeId: string, data: Store = store) {
   const { data: updatedRow, error } = await supabase
-    .from('a_owenstore')
+    .from('stores')
     .update({
       data,
     })

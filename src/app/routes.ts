@@ -8,6 +8,7 @@ import { NotFoundPage } from './pages/not-found-page'
 import { ProductSearchPage } from './pages/product-search-page'
 import { RestocksPage } from './pages/restocks-page'
 import { SalesPage } from './pages/sales-page'
+import { SignUpPage } from './pages/sign-up-page'
 import { SuppliersPage } from './pages/suppliers-page'
 
 export const router = createHashRouter([
@@ -16,6 +17,7 @@ export const router = createHashRouter([
     Component: App,
     children: [
       { index: true, Component: LoginPage },
+      { path: 'sign-up', Component: SignUpPage },
       { path: 'overview', Component: LandingPage },
       { path: 'inventory', Component: InventoryPage },
       { path: 'products', Component: ProductSearchPage },
