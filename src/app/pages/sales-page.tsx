@@ -1,11 +1,12 @@
 import { ArrowUpRight, Plus, ReceiptText, Search, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { DataTable, TransactionPageLayout } from '../components/transaction-page'
 import { formatAmount, formatDate, todayISO } from '../constants/format'
 import type { AppOutletContext, SaleRecord } from '../types'
 import { normalizeNumberInput } from '../../utils/normalizeNumberInput'
 import { normalizeSearchQuery } from '../../utils/inputGuards'
+import { store } from '../../data/store'
 
 const fieldClass =
   'h-10 w-full app-border secondary-background px-3 text-[12px] primary-text outline-none focus:border-[var(--light-button)]'
@@ -101,6 +102,11 @@ export function SalesPage() {
     setNotice('Item added to the pending sale.')
   }
 
+  useEffect(() => {
+    console.log("Local data", JSON.parse(localStorage.getItem('owenstore_data') || 'null'))
+    console.log("Fetched database data", JSON.parse(localStorage.getItem('owenstore_store_data') || 'null'))
+  }, [])
+
   function submitSale(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setNotice('')
@@ -116,6 +122,7 @@ export function SalesPage() {
       })),
       date,
     })
+    console.log(store.sales)
     if (!saved) {
       showFeedback({
         type: 'failure',
@@ -309,7 +316,7 @@ export function SalesPage() {
                   <Trash2 size={12} /> Clear items
                 </button>
               </div>
-              <ul className="divide-y divide-[var(--secondary-bg)]">
+              <ul className="divide-y divide-(--secondary-bg)">
                 {pendingItems.map((item, index) => (
                   <li
                     key={`${item.productId}-${index}`}
@@ -378,7 +385,7 @@ export function SalesPage() {
           {notice && (
             <p
               role="status"
-              className="border border-[var(--light-button)] secondary-background px-3 py-2 text-[11px] accent-text"
+              className="border border-(--light-button) secondary-background px-3 py-2 text-[11px] accent-text"
             >
               {notice}
             </p>

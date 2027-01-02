@@ -58,6 +58,7 @@ button {
   min-height: 100vh;
   background: var(--primary-bg);
   color: var(--primary-text);
+  padding-bottom: 5rem;
 }
 
 .primary-text {

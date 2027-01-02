@@ -69,7 +69,7 @@ export function SignUpPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-[var(--light-button)]"
+            className="h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:"
           />
           <label htmlFor="sign-up-password" className="mt-4 mb-1.5 block text-[10px] font-semibold secondary-text">
             Password
@@ -83,7 +83,7 @@ export function SignUpPage() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-[var(--light-button)]"
+            className="h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-(--light-button)"
           />
           <button
             type="submit"

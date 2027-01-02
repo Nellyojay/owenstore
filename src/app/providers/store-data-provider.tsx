@@ -76,15 +76,26 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
     setStoreDataError(null)
 
     const loadStoreData = async () => {
+      let cachedStore: CachedStoreData | null = null
       try {
-        const cachedStore = readCachedStore()
+        cachedStore = readCachedStore()
         if (cachedStore) {
           setStoreId(cachedStore.id)
           setStoreData(cachedStore.data)
           setIsStoreDataLoading(false)
         }
-      } catch (error) {
-        // If there's an error reading the cached store data, we can log it and continue to fetch from the backend.
+      } catch {
+        cachedStore = null
+      }
+
+      if (!navigator.onLine) {
+        if (cachedStore) {
+          setStoreId(cachedStore.id)
+          setStoreData(cachedStore.data)
+          setStoreDataError(null)
+        }
+        setIsStoreDataLoading(false)
+        return
       }
 
       try {
@@ -96,8 +107,13 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
 
         if (error) {
           setStoreDataError(error.message)
-          setStoreId(null)
-          setStoreData(null)
+          if (cachedStore) {
+            setStoreId(cachedStore.id)
+            setStoreData(cachedStore.data)
+          } else {
+            setStoreId(null)
+            setStoreData(null)
+          }
         } else if (data) {
           const loadedStore = { id: data.id, data: data.data as Store }
           cacheStore(loadedStore)
@@ -118,8 +134,13 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
 
           if (createError) {
             setStoreDataError(createError.message)
-            setStoreId(null)
-            setStoreData(null)
+            if (cachedStore) {
+              setStoreId(cachedStore.id)
+              setStoreData(cachedStore.data)
+            } else {
+              setStoreId(null)
+              setStoreData(null)
+            }
           } else {
             const loadedStore = { id: createdStore.id, data: createdStore.data as Store }
             cacheStore(loadedStore)
@@ -130,8 +151,13 @@ export function StoreDataProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         if (!isCurrent) return
         setStoreDataError(error instanceof Error ? error.message : 'Unable to load store data.')
-        setStoreId(null)
-        setStoreData(null)
+        if (cachedStore) {
+          setStoreId(cachedStore.id)
+          setStoreData(cachedStore.data)
+        } else {
+          setStoreId(null)
+          setStoreData(null)
+        }
       } finally {
         if (isCurrent) setIsStoreDataLoading(false)
       }

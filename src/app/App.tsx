@@ -9,6 +9,7 @@ import {
   store,
   storeToLocalStorage,
   hydrateStore,
+  loadStoreFromLocalStorage,
   hasPendingStoreSync,
   type StoreSyncStatus,
 } from '../data/store'
@@ -82,6 +83,7 @@ function toSaleRecords(sales: Sale[]): SaleRecord[] {
       sku: item.sku,
       quantity: item.quantity,
       unitPrice: item.sellingPrice,
+      unitCost: item.costPrice,
       totalPrice: item.quantity * item.sellingPrice,
       date: sale.date,
       reference: sale.reference,
@@ -159,7 +161,11 @@ export function App() {
 
   useEffect(() => {
     if (!storeData) return
-    hydrateStore(storeData)
+    if (hasPendingStoreSync()) {
+      loadStoreFromLocalStorage()
+    } else {
+      hydrateStore(storeData)
+    }
     setStoreVersion((version) => version + 1)
   }, [storeData])
 
@@ -213,7 +219,7 @@ export function App() {
     return <Navigate to="/overview" replace />
   }
 
-  if (isProtectedPage && storeDataError) {
+  if (isProtectedPage && storeDataError && !storeData) {
     return (
       <div className="flex min-h-screen items-center justify-center primary-background px-4 text-[13px] accent-text">
         Unable to load store data: {storeDataError}
@@ -325,7 +331,7 @@ export function App() {
       {persistenceNotice && (
         <p
           role="status"
-          className="fixed bottom-4 right-4 z-40 max-w-md border border-[var(--light-button)] secondary-background px-4 py-3 text-[11px] accent-text"
+          className="fixed bottom-4 right-4 z-40 max-w-md border app-border secondary-background px-4 py-3 text-[11px] accent-text"
         >
           {persistenceNotice}
         </p>

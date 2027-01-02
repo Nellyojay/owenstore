@@ -5,6 +5,7 @@ import {
   LogOut,
   Menu,
   PackagePlus,
+  ReceiptText,
   Search,
   Tags,
   Truck,
@@ -18,6 +19,7 @@ import { useAuthentication } from '../providers/authentication-provider'
 
 const navigation = [
   { to: '/overview', label: 'Overview', icon: Gauge, end: true },
+  { to: '/accounts', label: 'Accounts', icon: ReceiptText },
   { to: '/inventory', label: 'Inventory', icon: Boxes },
   { to: '/products', label: 'Product search', icon: Search },
   { to: '/collections', label: 'Collections', icon: Tags },

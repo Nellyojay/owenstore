@@ -58,6 +58,7 @@ export type SaleRecord = {
   sku: string
   quantity: number
   unitPrice: number
+  unitCost: number
   totalPrice: number
   date: string
   reference: string

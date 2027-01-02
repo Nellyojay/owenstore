@@ -72,7 +72,7 @@ export function LoginPage() {
               setEmail(event.target.value)
               setNotice('')
             }}
-            className="h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-[var(--light-button)]"
+            className="h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-(--light-button)"
           />
           <label htmlFor="login-password" className="mb-1.5 block text-[10px] font-semibold secondary-text">
             Password
@@ -88,7 +88,7 @@ export function LoginPage() {
               setPassword(event.target.value)
               setNotice('')
             }}
-            className="mt-1 h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-[var(--light-button)]"
+            className="mt-1 h-11 w-full app-border secondary-background px-3 text-[13px] primary-text outline-none focus:border-(--light-button)"
           />
           <button
             type="submit"
