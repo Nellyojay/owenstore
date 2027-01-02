@@ -27,7 +27,7 @@ export function Table<Row>({
   columns,
   getRowKey,
   emptyMessage = 'No records found.',
-  wrapperClassName = 'overflow-x-auto',
+  wrapperClassName = 'table-scroll overflow-x-auto',
   tableClassName = '',
   headerClassName = 'secondary-background text-[9px] font-semibold uppercase tracking-widest muted-text',
   rowClassName = 'app-border-top',

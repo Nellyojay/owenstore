@@ -88,18 +88,17 @@ export function AccountsPage() {
   const stockValue = inventory.reduce((total, item) => total + item.stock * item.unitCost, 0)
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-7 sm:px-7 sm:py-9 lg:px-10">
+    <main className="mx-auto max-w-360 px-4 py-7 sm:px-7 sm:py-9 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] secondary-text">
             Accounts
           </p>
           <h1 className="mt-1 text-[27px] font-semibold tracking-tight primary-text sm:text-[32px]">
-            Statistical summary
+            Financial summary
           </h1>
         </div>
-        <label className="flex items-center gap-3 text-[10px] font-semibold secondary-text">
-          Month
+        <label className="text-[10px] font-semibold secondary-text">
           <input
             type="month"
             value={selectedMonth}

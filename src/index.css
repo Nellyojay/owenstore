@@ -49,6 +49,12 @@ button {
   cursor: pointer;
 }
 
+.table-scroll {
+  scrollbar-color: var(--border-color) var(--secondary-bg);
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
 ::selection {
   color: var(--dark-button);
   background: var(--light-button);
