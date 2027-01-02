@@ -165,3 +165,8 @@ button {
   color: var(--primary-text);
   font-weight: 600;
 }
+
+.test-colors {
+  color: #f8f8f3;
+  color: #193128;
+}
